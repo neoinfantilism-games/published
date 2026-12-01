@@ -98,8 +98,86 @@ function warpAnzeigen(huepfen) {
     }
 }
 
+// NEU: Beim Warp fliegen wir ins Bild hinein:
+// erste Sekunde zoomt das alte Bild groß, dann kommt das neue Bild (auch groß)
+// und zoomt in der zweiten Sekunde zurück auf normal.
+const WARP_ZOOM = 1.35;
+
+// ============================================================
+// NEU: Sternenflug – der klassische Demoszene-Effekt (seit dem Amiga)
+// ============================================================
+// Jeder Stern hat eine Position x, y (von -1 bis 1) und eine Entfernung z (1 = weit weg).
+// Bei jedem Bild kommt er näher (z wird kleiner). Auf dem Bildschirm landet er bei
+//   Mitte + x / z   →   je näher, desto weiter außen und desto schneller.
+// Als Strich gezeichnet sieht das aus wie der Sprung in den Hyperraum.
+const warpLeinwand = document.getElementById("warp-sterne");
+const pinsel = warpLeinwand.getContext("2d");
+const WARP_DAUER = 2000;   // so lange wie die Warp-Animation in style.css
+const ANZAHL_STERNE = 220;
+const BRENNWEITE = 110;    // wie stark die Sterne nach außen fliegen
+let warpSterne = [];
+
+function sternNeu(hinten) {
+    return {
+        x: Math.random() * 2 - 1,
+        y: Math.random() * 2 - 1,
+        z: hinten ? 1 : 0.15 + Math.random() * 0.85
+    };
+}
+
+function sternenflug() {
+    warpSterne = [];
+    for (let i = 0; i < ANZAHL_STERNE; i++) warpSterne.push(sternNeu(false));
+    const start = performance.now();
+    let vorher = start;
+
+    function malen(jetzt) {
+        // (Math.max: das allererste Bild kann eine Winzigkeit "vor" dem Start liegen)
+        const t = Math.max(0, (jetzt - start) / WARP_DAUER);            // 0 … 1 = Anfang … Ende
+        const dt = Math.max(0, Math.min(0.05, (jetzt - vorher) / 1000)); // Sekunden seit dem letzten Bild
+        vorher = jetzt;
+        pinsel.clearRect(0, 0, 450, 500);
+        if (t >= 1) {
+            warpLeinwand.style.opacity = 0;
+            return;
+        }
+
+        // Tempo schwillt an und wieder ab (wie Gas geben und bremsen)
+        const welle = Math.sin(Math.PI * t);
+        const tempo = Math.pow(welle, 1.5) * 2.4;
+        warpLeinwand.style.opacity = Math.min(1, welle * 1.8);
+
+        pinsel.lineCap = "round";
+        warpSterne.forEach(function (stern) {
+            stern.z = stern.z - tempo * dt;
+            if (stern.z <= 0.03) { Object.assign(stern, sternNeu(true)); return; }
+
+            const x = 225 + stern.x / stern.z * BRENNWEITE;
+            const y = 250 + stern.y / stern.z * BRENNWEITE;
+            if (x < -60 || x > 510 || y < -60 || y > 560) { Object.assign(stern, sternNeu(true)); return; }
+
+            // Der Schweif zeigt, wo der Stern kurz vorher war: je schneller, desto länger
+            const zSchweif = Math.min(1, stern.z + 0.02 + tempo * 0.1);
+            const sx = 225 + stern.x / zSchweif * BRENNWEITE;
+            const sy = 250 + stern.y / zSchweif * BRENNWEITE;
+
+            const hell = Math.min(1, (1 - stern.z) * 1.4);  // nahe Sterne leuchten heller
+            pinsel.strokeStyle = "rgba(" + Math.round(170 + 85 * hell) + ", " + Math.round(205 + 50 * hell) + ", 255, " + hell + ")";
+            pinsel.lineWidth = 0.6 + hell * 2.6;
+            pinsel.beginPath();
+            pinsel.moveTo(sx, sy);
+            pinsel.lineTo(x, y);
+            pinsel.stroke();
+        });
+        requestAnimationFrame(malen);
+    }
+    requestAnimationFrame(malen);
+}
+
 function warpStarten() {
     warpStufe = warpStufe + 1;
+    spielfeld.style.setProperty("--zoom", WARP_ZOOM);
+    sternenflug();
     spielfeld.dataset.warp = "WARP " + warpStufe; // dieser Text erscheint kurz in der Mitte
     warpAnzeigen(true);
 
@@ -108,7 +186,10 @@ function warpStarten() {
     void spielfeld.offsetWidth;
     spielfeld.classList.add("warp");
 
-    setTimeout(hintergrundWechseln, 1000);             // Bild tauschen, wenn alles abgedeckt ist
+    setTimeout(function () {
+        hintergrundWechseln();                          // Bild tauschen, wenn alles abgedeckt ist
+        spielfeld.style.setProperty("--zoom", 1);       // neues Bild zoomt von groß auf normal
+    }, 1000);
     setTimeout(function () {
         spielfeld.classList.remove("warp");
     }, 2000);
@@ -217,7 +298,7 @@ tonKnopf.addEventListener("click", tonUmschalten);
 // NEU: Herzen (Leben)
 // ============================================================
 // Henrys Regel: Man startet bei Warp 1 mit nur 1 Herz.
-// Jeder zweite Warp (also alle 40 Sekunden) schenkt ein Herz dazu – höchstens 3.
+// Jeder zweite Warp (also jede Minute) schenkt ein Herz dazu – höchstens 3.
 // (Vorher gab es 5 Herzen und alle 10 Sekunden ein neues. Das war zu leicht,
 // weil man sich fast jeden Fehler sofort wieder zurückholen konnte.)
 const HERZ_ALLE_WARPS = 2;
@@ -285,11 +366,11 @@ function gameOver() {
 // NEU: Die Bombe
 // ============================================================
 // Der rote Ring lädt sich ganz langsam von selbst auf – wie in Zeitlupe.
-// Schießen hilft dabei nicht. Nach 35 Sekunden ist er voll und pulsiert.
+// Schießen hilft dabei nicht. Nach 45 Sekunden ist er voll und pulsiert.
 // Dann zündet Antippen des Rings (oder Pfeil nach oben) die Bombe:
 // ALLE Asteroiden auf dem Bildschirm explodieren auf einmal.
 // Tipp von Leo Level: Wer wartet, bis viele Asteroiden da sind, bekommt mehr Punkte.
-const BOMBE_LADEZEIT = 35000; // Millisekunden = 35 Sekunden (vorher 15, das war zu oft)
+const BOMBE_LADEZEIT = 45000; // Millisekunden = 45 Sekunden (vorher 15, dann 35)
 let ladung = 0;               // wie viele Millisekunden schon geladen sind
 let ladeUhr = null;
 
@@ -343,8 +424,42 @@ kraftZeigen();
 
 // Schiff an eine Stelle setzen – aber nie aus dem Spielfeld heraus
 function schiffSetzen(neuePosition) {
+    const altePosition = position;
     position = Math.max(0, Math.min(SPIELFELD_BREITE - SCHIFF_BREITE, neuePosition));
     raumschiff.style.left = position + "px";
+    tiefeZeigen();
+    schiffKippen(position - altePosition);
+}
+
+// ============================================================
+// NEU: Tiefe – Hintergrund bewegt sich gegen die Flugrichtung (Parallaxe)
+// ============================================================
+// mitte = -1 (ganz links) … 0 (Mitte) … +1 (ganz rechts)
+const BILD_WEG = 10;    // so viele Pixel rutscht das NASA-Bild höchstens
+const STERNE_WEG = 20;  // die Sterne sind "näher" und rutschen doppelt so weit
+function tiefeZeigen() {
+    const mitte = (position - 185) / 185;
+    spielfeld.style.setProperty("--bild-x", (-mitte * BILD_WEG) + "px");
+    spielfeld.style.setProperty("--sterne-x", (-mitte * STERNE_WEG) + "px");
+}
+
+// ============================================================
+// NEU: Schiff kippt in die Kurve
+// ============================================================
+// Je schneller das Schiff zur Seite fliegt, desto stärker kippt es (höchstens 25 Grad).
+// Hört die Bewegung auf, richtet es sich nach kurzer Zeit wieder gerade.
+const schiffBild = document.getElementById("raumschiff-bild");
+let geradeUhr = null;
+function schiffKippen(strecke) {
+    if (strecke === 0) return;
+    const kipp = Math.max(-25, Math.min(25, strecke * 4));
+    schiffBild.style.setProperty("--kipp", kipp + "deg");
+    schiffBild.style.setProperty("--neigung", (kipp / 5) + "deg");
+    clearTimeout(geradeUhr);
+    geradeUhr = setTimeout(function () {
+        schiffBild.style.setProperty("--kipp", "0deg");
+        schiffBild.style.setProperty("--neigung", "0deg");
+    }, 120);
 }
 
 // Einen Laser abfeuern (vorher stand das direkt bei der Leertaste,
@@ -555,8 +670,8 @@ let warpUhr = null;
 
 // Je höher der Warp, desto öfter kommen Asteroiden:
 // Warp 1: alle 2 Sekunden, jeder Warp ABSTAND_SCHRITT schneller, nie schneller als alle 0,8 Sekunden
-const WARP_ZEIT = 20000;        // alle 20 Sekunden ein Warp (vorher 10)
-const TEMPO_SCHRITT = 0.3;      // so viel schneller fallen die Asteroiden pro Warp (vorher 0.5)
+const WARP_ZEIT = 30000;        // alle 30 Sekunden ein Warp (vorher 10, dann 20)
+const TEMPO_SCHRITT = 0.5;      // so viel schneller fallen die Asteroiden pro Warp (Warp 1 = 1, Warp 2 = 1.5 …)
 const ABSTAND_SCHRITT = 150;    // so viel öfter kommen Asteroiden pro Warp (Millisekunden)
 function asteroidAbstand() {
     return Math.max(800, 2000 - (warpStufe - 1) * ABSTAND_SCHRITT);
@@ -569,7 +684,7 @@ function naechsterAsteroid() {
     }, asteroidAbstand());
 }
 
-// Alle 20 Sekunden: etwas schneller, Warp – und bei jedem zweiten Warp ein Herz dazu
+// Alle 30 Sekunden: etwas schneller, Warp – und bei jedem zweiten Warp ein Herz dazu
 function warpSchritt() {
     if (!spielLaeuft || pausiert) return;
     geschwindigkeit = geschwindigkeit + TEMPO_SCHRITT;
@@ -608,7 +723,7 @@ function weiterspielen() {
     if (!pausiert) return;
     pausiert = false;
     document.getElementById("pause").style.display = "none";
-    uhrenStarten(); // Achtung: der Warp-Zähler beginnt dabei wieder bei 20 Sekunden
+    uhrenStarten(); // Achtung: der Warp-Zähler beginnt dabei wieder bei 30 Sekunden
 }
 
 document.addEventListener("visibilitychange", function () {
@@ -680,6 +795,7 @@ function explosionZeigen(x, y) {
 // Neustart
 function neustart() {
     hintergrundWechseln(); // neues Spiel, neues Bild
+    spielfeld.style.setProperty("--zoom", 1);
     warpStufe = 1;
     warpAnzeigen(false);
     spielfeld.classList.remove("warp");

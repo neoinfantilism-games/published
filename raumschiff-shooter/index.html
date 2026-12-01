@@ -10,9 +10,9 @@
     <title>🚀 Unser Raumschiff-Spiel</title>
 
     <!-- Hier laden wir unser CSS -->
-    <!-- "?v=4" ist die Versionsnummer: Nach jedem Veröffentlichen um 1 erhöhen,
+    <!-- "?v=7" ist die Versionsnummer: Nach jedem Veröffentlichen um 1 erhöhen,
          sonst zeigt das Handy manchmal noch die alte Datei aus seinem Zwischenspeicher -->
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=7">
 
     <!-- Arcade Schrift von Google -->
     <!-- NEU: "Orbitron" ist eine Weltraum-Schrift für die Warp-Anzeige -->
@@ -37,6 +37,13 @@
 
     <!-- Das ist unser Spielfeld -->
     <div id="spielfeld">
+
+        <!-- NEU: Zwei Tiefen-Ebenen: hinten das NASA-Bild, davor die Sterne -->
+        <div id="ebene-bild"></div>
+        <div id="ebene-sterne"></div>
+
+        <!-- NEU: Zeichenfläche für den Sternenflug beim Warp -->
+        <canvas id="warp-sterne" width="450" height="500"></canvas>
 
         <!-- Das ist unser Raumschiff -->
         <div id="raumschiff">
@@ -66,7 +73,7 @@
         <div id="herzen">
             <span class="herz">❤️</span><span class="herz">❤️</span><span class="herz">❤️</span>
         </div>
-        <!-- Roter Lade-Ring: füllt sich langsam von selbst (35 Sekunden), in der Mitte die Bombe -->
+        <!-- Roter Lade-Ring: füllt sich langsam von selbst (45 Sekunden), in der Mitte die Bombe -->
         <div id="kraft" role="button" aria-label="Bombe zünden">
             <div id="kraft-symbol">💣</div>
         </div>
@@ -86,6 +93,6 @@
 <div id="drehen">📱↻<br>Bitte das Handy<br>hochkant halten</div>
 
     <!-- Hier laden wir unser JavaScript -->
-    <script src="script.js?v=4"></script>
+    <script src="script.js?v=7"></script>
 </body>
 </html>

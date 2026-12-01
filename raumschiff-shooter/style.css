@@ -29,28 +29,70 @@ body {
     width: 450px;
     height: 500px;
     background-color: #000022;
-    /* NEU: Hintergrund in drei Schichten (oben nach unten):
-       1. dunkler Schleier, damit Asteroiden und Laser gut sichtbar bleiben (Luna Look)
-       2. das NASA-Bild (welches, bestimmt script.js über --bild)
-       3. ein paar Sterne – die sieht man, falls das Bild fehlt */
-    background-image:
-        linear-gradient(rgba(0, 0, 20, 0.45), rgba(0, 0, 20, 0.45)),
-        var(--bild, none),
-        radial-gradient(1px 1px at 40px 60px, white, transparent),
-        radial-gradient(1px 1px at 150px 220px, white, transparent),
-        radial-gradient(2px 2px at 300px 90px, #ccccff, transparent),
-        radial-gradient(1px 1px at 400px 330px, white, transparent),
-        radial-gradient(1px 1px at 90px 420px, white, transparent),
-        radial-gradient(2px 2px at 250px 460px, #ffeecc, transparent),
-        radial-gradient(1px 1px at 360px 180px, white, transparent);
-    background-size: cover;
-    background-position: center;
+    /* NEU: Das NASA-Bild und die Sterne liegen jetzt in eigenen Ebenen
+       (#ebene-bild und #ebene-sterne, siehe weiter unten), damit sie sich
+       verschieden schnell bewegen können. Das ergibt Tiefe (Parallaxe). */
+    z-index: 0; /* hält die Ebenen im Spielfeld zusammen */
     border: 2px solid #333;
     position: relative;
     margin: 0 auto;
     overflow: hidden;
     /* NEU (Handy): Der Browser soll beim Ziehen nicht scrollen und beim Doppeltippen nicht zoomen */
     touch-action: none;
+}
+
+/* ============================================================
+   NEU: Tiefen-Ebenen (Parallaxe)
+   ============================================================
+   Was weit weg ist, bewegt sich langsamer als das, was nah ist.
+   Fliegt das Schiff nach links, rutscht das Bild ein bisschen nach rechts
+   und die Sterne (die "näher" sind) noch etwas mehr. Das Auge liest daraus Tiefe.
+   Die Ebenen sind etwas größer als das Spielfeld (inset: -24px),
+   damit beim Verschieben und Zoomen nie ein Rand sichtbar wird. */
+#ebene-bild,
+#ebene-sterne {
+    position: absolute;
+    inset: -24px;
+    z-index: -1;           /* ganz hinten, unter dem Warp-Schleier */
+    pointer-events: none;
+    will-change: translate, scale;
+}
+
+/* Ebene 1 (weit weg): das NASA-Bild mit dunklem Schleier davor */
+#ebene-bild {
+    background-image:
+        linear-gradient(rgba(0, 0, 20, 0.45), rgba(0, 0, 20, 0.45)),
+        var(--bild, none);
+    background-size: cover;
+    background-position: center;
+    translate: var(--bild-x, 0px) 0;
+    scale: var(--zoom, 1);
+    /* Verschieben geht schnell, der Warp-Zoom dauert 1 Sekunde */
+    transition: translate 0.3s ease-out, scale 1s ease-in-out;
+}
+
+/* Ebene 2 (näher): Sterne, die sich doppelt so stark bewegen */
+#ebene-sterne {
+    background-image:
+        radial-gradient(1px 1px at 40px 60px, white, transparent),
+        radial-gradient(1px 1px at 150px 220px, white, transparent),
+        radial-gradient(2px 2px at 300px 90px, #ccccff, transparent),
+        radial-gradient(1px 1px at 400px 330px, white, transparent),
+        radial-gradient(1px 1px at 90px 420px, white, transparent),
+        radial-gradient(2px 2px at 250px 460px, #ffeecc, transparent),
+        radial-gradient(1px 1px at 360px 180px, white, transparent),
+        radial-gradient(2px 2px at 60px 280px, white, transparent),
+        radial-gradient(1px 1px at 200px 30px, #ccddff, transparent),
+        radial-gradient(1px 1px at 470px 250px, white, transparent),
+        radial-gradient(2px 2px at 420px 520px, #ffffff, transparent),
+        radial-gradient(1px 1px at 130px 510px, white, transparent);
+    translate: var(--sterne-x, 0px) 0;
+    transition: translate 0.2s ease-out;
+}
+
+/* Wer in den Handy-Einstellungen "Bewegung reduzieren" an hat, bekommt keine Parallaxe */
+@media (prefers-reduced-motion: reduce) {
+    #ebene-bild, #ebene-sterne { translate: none; scale: none; }
 }
 
 #raumschiff {
@@ -63,6 +105,19 @@ body {
 #raumschiff img {
     display: block;
     pointer-events: none;
+    /* NEU: Das Schiff kippt in die Flugrichtung (wie ein Flugzeug in der Kurve).
+       --kipp setzt script.js, z. B. 20deg. perspective() macht die Drehung räumlich. */
+    transform: perspective(300px) rotateY(var(--kipp, 0deg)) rotate(var(--neigung, 0deg));
+    transition: transform 0.15s ease-out, filter 0.08s;
+}
+
+/* NEU: Rückstoß beim Schuss – das Schiff ruckt kurz nach unten und wird etwas gestaucht */
+#raumschiff {
+    transition: translate 0.08s ease-out, scale 0.08s ease-out;
+}
+#raumschiff.feuer {
+    translate: 0 4px;
+    scale: 1 0.93;
 }
 
 /* NEU: Kurzes Aufblitzen am Schiff, wenn es schießt */
@@ -85,13 +140,8 @@ body {
 
 #spielfeld::before {
     content: "";
-    background:
-        repeating-linear-gradient(90deg,
-            transparent 0 23px,
-            rgba(180, 210, 255, 0.7) 23px 24px,
-            transparent 24px 61px,
-            rgba(255, 255, 255, 0.5) 61px 62px),
-        #000010;
+    /* Dunkler Schleier mit blauem Leuchten in der Mitte – dort ist das "Ziel" des Sprungs */
+    background: radial-gradient(circle at 50% 50%, rgba(60, 110, 220, 0.55), #000010 70%);
 }
 
 #spielfeld::after {
@@ -121,6 +171,17 @@ body {
     50%     { opacity: 1; transform: scale(1.2); }
     75%     { opacity: 1; transform: scale(1); }
     100%    { opacity: 0; transform: scale(1); }
+}
+
+/* NEU: Sternenflug – die Zeichenfläche liegt über dem Schleier, aber unter Schiff und Asteroiden */
+#warp-sterne {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
 }
 
 /* Schiff, Asteroiden, Laser und Explosionen liegen immer über dem Warp-Schleier */

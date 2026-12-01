@@ -121,24 +121,86 @@ function warpStarten() {
 // Die Töne liegen als WAV im Ordner "toene" (selbst gebaut, Retro-Stil wie sfxr).
 // Wer einen Ton austauschen will: auf https://sfxr.me neu machen, gleichen Namen geben,
 // alte Datei ersetzen. Fehlt eine Datei, bleibt es an der Stelle einfach still.
+const TON_NAMEN = ["laser", "explosion", "herz", "bombe", "warp"];
+
+// Weg 1 (Handy, vor allem iPhone): Web Audio.
+// Das Handy erlaubt Töne erst, nachdem man einmal getippt hat. Beim ersten Tippen
+// "schalten" wir den Ton frei – danach dürfen ALLE Töne spielen, auch die Explosion,
+// die ja nicht direkt durch einen Finger ausgelöst wird.
+const AudioKlasse = window.AudioContext || window.webkitAudioContext;
+let audio = null;      // das "Mischpult"
+const PUFFER = {};     // die fertig geladenen Töne
+
+// Weg 2 (Ersatz): einfache Audio-Elemente. Die braucht man, wenn man das Spiel
+// direkt vom Rechner öffnet (Doppelklick auf index.html) – da darf Weg 1 die Dateien nicht laden.
 const TOENE = {};
-["laser", "explosion", "herz", "bombe", "warp"].forEach(function (name) {
+TON_NAMEN.forEach(function (name) {
     const ton = new Audio("toene/" + name + ".wav");
     ton.fehlt = false;
     ton.addEventListener("error", function () { ton.fehlt = true; });
     TOENE[name] = ton;
 });
 
+function toeneLaden() {
+    TON_NAMEN.forEach(function (name) {
+        fetch("toene/" + name + ".wav")
+            .then(function (antwort) {
+                if (!antwort.ok) throw new Error("fehlt");
+                return antwort.arrayBuffer();
+            })
+            .then(function (daten) {
+                return new Promise(function (fertig, fehler) {
+                    audio.decodeAudioData(daten, fertig, fehler);
+                });
+            })
+            .then(function (puffer) { PUFFER[name] = puffer; })
+            .catch(function () {}); // geht nicht? Dann nimmt tonSpielen Weg 2
+    });
+}
+
+function tonFreischalten() {
+    if (!AudioKlasse) return;
+    if (!audio) {
+        // iPhone: auch spielen, wenn der Stumm-Schalter an ist (Lautstärke regelt man am Handy)
+        try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+        audio = new AudioKlasse();
+        toeneLaden();
+    }
+    if (audio.state !== "running") audio.resume();
+    // Trick fürs iPhone: im Moment der Berührung einen winzigen stummen Ton abspielen
+    const stille = audio.createBufferSource();
+    stille.buffer = audio.createBuffer(1, 1, 22050);
+    stille.connect(audio.destination);
+    stille.start(0);
+}
+["pointerdown", "touchend", "keydown"].forEach(function (art) {
+    document.addEventListener(art, tonFreischalten, true);
+});
+
 let tonAn = true;
 try { tonAn = localStorage.getItem("raumschiff-ton") !== "aus"; } catch (e) {}
 
 function tonSpielen(name) {
+    if (!tonAn) return;
+
+    // Weg 1: Web Audio (wenn freigeschaltet und geladen)
+    if (audio && audio.state === "running" && PUFFER[name]) {
+        const quelle = audio.createBufferSource();
+        const lautstaerke = audio.createGain();
+        quelle.buffer = PUFFER[name];
+        lautstaerke.gain.value = 0.5;
+        quelle.connect(lautstaerke);
+        lautstaerke.connect(audio.destination);
+        quelle.start(0);
+        return;
+    }
+
+    // Weg 2: Audio-Element kopieren, damit sich schnelle Laser-Töne überlappen dürfen
     const ton = TOENE[name];
-    if (!tonAn || !ton || ton.fehlt) return;
-    // Eine Kopie abspielen, damit sich schnelle Laser-Töne überlappen dürfen
+    if (!ton || ton.fehlt) return;
     const kopie = ton.cloneNode();
     kopie.volume = 0.5;
-    kopie.play().catch(function () {}); // Handy blockiert Ton vor dem ersten Tippen – dann eben still
+    kopie.play().catch(function () {}); // blockiert? Dann eben still
 }
 
 const tonKnopf = document.getElementById("ton-knopf");

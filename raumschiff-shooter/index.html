@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <!-- Der Titel im Browser-Tab -->
+    <title>🚀 Unser Raumschiff-Spiel</title>
+
+    <!-- Hier laden wir unser CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Arcade Schrift von Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Score Anzeige -->
+<div id="anzeige">
+    <span>Score: <span id="score">0</span></span>
+    <span>Highscore: <span id="highscore">0</span></span>
+</div>
+
+    <!-- Das ist unser Spielfeld -->
+    <div id="spielfeld">
+
+        <!-- Das ist unser Raumschiff -->
+        <div id="raumschiff">
+            <img id="raumschiff-bild" src="raumschiff.png" width="80px">
+        </div>
+
+
+<!-- Game Over Anzeige -->
+        <div id="gameover">
+            GAME OVER!<br>
+            <span id="finalscore"></span><br>
+            <button onclick="neustart()">NOCHMAL!</button>
+        </div>
+
+    </div>
+
+    </div>
+
+    <!-- Hier laden wir unser JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>

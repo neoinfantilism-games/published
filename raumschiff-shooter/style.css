@@ -1,0 +1,90 @@
+ /* Das ganze Fenster - kein weißer Rand */
+body {
+    margin: 0;
+    background-color: black;
+}
+
+/* Unser Spielfeld - wie eine Bühne */
+#spielfeld {
+    width: 450px;
+    height: 500px;
+    background-color: #000022;
+    border: 2px solid #333;
+    position: relative;
+    margin: 20px auto;
+}
+
+#raumschiff {
+    position: absolute;
+    bottom: 20px;
+    left: 230px;
+    width: 80px;
+}
+
+/* Unser Laser */
+.laser {
+    position: absolute;
+    width: 4px;
+    height: 20px;
+    background-color: rgb(0, 255, 85);
+    border-radius: 2px;
+}
+
+/* Score Anzeige oben */
+#anzeige {
+    display: flex;
+    justify-content: space-between;
+    width: 450px;
+    margin: 10px auto;
+    color: #FFD700;
+    font-size: 14px;
+    font-family: 'Press Start 2P', cursive;
+    padding: 0 15px;
+    box-sizing: border-box;
+}
+
+/* Der Asteroid */
+.asteroid {
+    position: absolute;
+    font-size: 40px;
+}
+
+/* Game Over Anzeige */
+#gameover {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #FFD700;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 16px;
+    text-align: center;
+    line-height: 2;
+    z-index: 10;
+}
+
+/* Nochmal Button */
+#gameover button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 12px;
+    background-color: #FFD700;
+    border: none;
+    cursor: pointer;
+}
+
+/* Explosion */
+.explosion {
+    position: absolute;
+    font-size: 40px;
+    animation: explodieren 0.4s ease-out forwards;
+    pointer-events: none;
+}
+
+@keyframes explodieren {
+    0%   { transform: scale(1);   opacity: 1; }
+    50%  { transform: scale(2);   opacity: 0.8; }
+    100% { transform: scale(3);   opacity: 0; }
+}

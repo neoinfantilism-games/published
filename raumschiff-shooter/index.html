@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+    <meta charset="UTF-8">
+
+    <!-- NEU (Handy): Die Seite ist so breit wie das Handy, und Zoomen mit zwei Fingern ist aus -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
     <!-- Der Titel im Browser-Tab -->
     <title>🚀 Unser Raumschiff-Spiel</title>
 
@@ -12,22 +17,25 @@
 </head>
 <body>
 
-<!-- Score Anzeige -->
-<div id="anzeige">
-    <span>Score: <span id="score">0</span></span>
-    <span>Highscore: <span id="highscore">0</span></span>
-</div>
+<!-- NEU (Handy): Die "Bühne" packt alles zusammen,
+     damit wir sie als Ganzes größer oder kleiner machen können -->
+<div id="buehne">
+
+    <!-- Score Anzeige -->
+    <div id="anzeige">
+        <span>Score: <span id="score">0</span></span>
+        <span>Highscore: <span id="highscore">0</span></span>
+    </div>
 
     <!-- Das ist unser Spielfeld -->
     <div id="spielfeld">
 
         <!-- Das ist unser Raumschiff -->
         <div id="raumschiff">
-            <img id="raumschiff-bild" src="raumschiff.png" width="80px">
+            <img id="raumschiff-bild" src="raumschiff.png" width="80" draggable="false">
         </div>
 
-
-<!-- Game Over Anzeige -->
+        <!-- Game Over Anzeige -->
         <div id="gameover">
             GAME OVER!<br>
             <span id="finalscore"></span><br>
@@ -36,7 +44,14 @@
 
     </div>
 
+    <!-- NEU (Handy): kurze Spielanleitung unter dem Spielfeld -->
+    <div id="hinweis">
+        📱 Ziehen = fliegen · Tippen = schießen<br>
+        ⌨️ Pfeiltasten = fliegen · Leertaste = schießen<br>
+        <span id="bildnachweis">Hintergrundbilder: NASA, ESA, JPL-Caltech</span>
     </div>
+
+</div>
 
     <!-- Hier laden wir unser JavaScript -->
     <script src="script.js"></script>

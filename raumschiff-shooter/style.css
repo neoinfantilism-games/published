@@ -1,7 +1,27 @@
- /* Das ganze Fenster - kein weißer Rand */
+/* Das ganze Fenster - kein weißer Rand */
 body {
     margin: 0;
     background-color: black;
+    /* NEU (Handy): Die Seite soll nicht scrollen oder wackeln */
+    overflow: hidden;
+    overscroll-behavior: none;
+    /* NEU (Handy): Kein blauer Markier-Rahmen und kein Text-Markieren beim Tippen */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* NEU (Handy): Die Bühne mit Anzeige, Spielfeld und Hinweis.
+   script.js macht sie passend zum Bildschirm größer oder kleiner. */
+#buehne {
+    width: 454px;
+    padding: 4px 0;
+    /* Waagerecht in die Mitte setzen (das genaue Zentrieren macht script.js) */
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform-origin: top center;
 }
 
 /* Unser Spielfeld - wie eine Bühne */
@@ -9,16 +29,45 @@ body {
     width: 450px;
     height: 500px;
     background-color: #000022;
+    /* NEU: Hintergrund in drei Schichten (oben nach unten):
+       1. dunkler Schleier, damit Asteroiden und Laser gut sichtbar bleiben (Luna Look)
+       2. das NASA-Bild (welches, bestimmt script.js über --bild)
+       3. ein paar Sterne – die sieht man, falls das Bild fehlt */
+    background-image:
+        linear-gradient(rgba(0, 0, 20, 0.45), rgba(0, 0, 20, 0.45)),
+        var(--bild, none),
+        radial-gradient(1px 1px at 40px 60px, white, transparent),
+        radial-gradient(1px 1px at 150px 220px, white, transparent),
+        radial-gradient(2px 2px at 300px 90px, #ccccff, transparent),
+        radial-gradient(1px 1px at 400px 330px, white, transparent),
+        radial-gradient(1px 1px at 90px 420px, white, transparent),
+        radial-gradient(2px 2px at 250px 460px, #ffeecc, transparent),
+        radial-gradient(1px 1px at 360px 180px, white, transparent);
+    background-size: cover;
+    background-position: center;
     border: 2px solid #333;
     position: relative;
-    margin: 20px auto;
+    margin: 0 auto;
+    overflow: hidden;
+    /* NEU (Handy): Der Browser soll beim Ziehen nicht scrollen und beim Doppeltippen nicht zoomen */
+    touch-action: none;
 }
 
 #raumschiff {
     position: absolute;
     bottom: 20px;
-    left: 230px;
+    left: 185px;
     width: 80px;
+}
+
+#raumschiff img {
+    display: block;
+    pointer-events: none;
+}
+
+/* NEU: Kurzes Aufblitzen am Schiff, wenn es schießt */
+#raumschiff.feuer img {
+    filter: brightness(1.8) drop-shadow(0 0 8px rgb(0, 255, 85));
 }
 
 /* Unser Laser */
@@ -35,12 +84,28 @@ body {
     display: flex;
     justify-content: space-between;
     width: 450px;
-    margin: 10px auto;
+    margin: 6px auto 10px;
     color: #FFD700;
     font-size: 14px;
     font-family: 'Press Start 2P', cursive;
     padding: 0 15px;
     box-sizing: border-box;
+}
+
+/* NEU: Spielanleitung unter dem Spielfeld */
+#hinweis {
+    margin-top: 10px;
+    color: #8888aa;
+    font-size: 13px;
+    font-family: sans-serif;
+    text-align: center;
+    line-height: 1.6;
+}
+
+/* NEU: Bildnachweis für die NASA-Bilder, klein und unauffällig */
+#bildnachweis {
+    font-size: 10px;
+    color: #555577;
 }
 
 /* Der Asteroid */
@@ -67,9 +132,9 @@ body {
 /* Nochmal Button */
 #gameover button {
     margin-top: 20px;
-    padding: 10px 20px;
+    padding: 14px 24px;
     font-family: 'Press Start 2P', cursive;
-    font-size: 12px;
+    font-size: 14px;
     background-color: #FFD700;
     border: none;
     cursor: pointer;

@@ -70,6 +70,64 @@ body {
     filter: brightness(1.8) drop-shadow(0 0 8px rgb(0, 255, 85));
 }
 
+/* NEU: Warp-Effekt
+   ::before = dunkler Schleier mit Lichtstreifen, die in die Länge gezogen werden
+   ::after  = der Text "WARP 2", "WARP 3" … in der Mitte
+   Beide liegen über dem Bild, aber UNTER Schiff, Asteroiden und Laser (z-index). */
+#spielfeld::before,
+#spielfeld::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+}
+
+#spielfeld::before {
+    content: "";
+    background:
+        repeating-linear-gradient(90deg,
+            transparent 0 23px,
+            rgba(180, 210, 255, 0.7) 23px 24px,
+            transparent 24px 61px,
+            rgba(255, 255, 255, 0.5) 61px 62px),
+        #000010;
+}
+
+#spielfeld::after {
+    content: attr(data-warp);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #99ccff;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 28px;
+    text-shadow: 0 0 12px #3399ff;
+}
+
+/* 2 Sekunden statt 1,2 – der Warp soll ruhiger und mächtiger wirken */
+#spielfeld.warp::before { animation: warp-schleier 2s ease-in-out; }
+#spielfeld.warp::after  { animation: warp-text 2s ease-in-out; }
+
+@keyframes warp-schleier {
+    0%   { opacity: 0; transform: scaleY(0.2); }
+    40%  { opacity: 1; transform: scaleY(1.5); }
+    60%  { opacity: 1; transform: scaleY(1.5); }
+    100% { opacity: 0; transform: scaleY(0.2); }
+}
+
+@keyframes warp-text {
+    0%, 25% { opacity: 0; transform: scale(0.5); }
+    50%     { opacity: 1; transform: scale(1.2); }
+    75%     { opacity: 1; transform: scale(1); }
+    100%    { opacity: 0; transform: scale(1); }
+}
+
+/* Schiff, Asteroiden, Laser und Explosionen liegen immer über dem Warp-Schleier */
+#raumschiff, .asteroid, .laser, .explosion {
+    z-index: 1;
+}
+
 /* Unser Laser */
 .laser {
     position: absolute;
@@ -79,6 +137,30 @@ body {
     border-radius: 2px;
 }
 
+/* NEU: Warp-Stufe ganz oben, in Weltraum-Schrift mit blauem Leuchten */
+#warp-anzeige {
+    width: 450px;
+    margin: 4px auto 0;
+    text-align: center;
+    color: #cfefff;
+    font-family: 'Orbitron', 'Press Start 2P', sans-serif;
+    font-weight: 900;
+    font-size: 26px;
+    letter-spacing: 6px;
+    text-shadow: 0 0 6px #3399ff, 0 0 16px #3399ff;
+}
+
+/* Beim Warp hüpft die Anzeige kurz */
+#warp-anzeige.neu {
+    animation: warp-anzeige-huepfen 0.8s;
+}
+
+@keyframes warp-anzeige-huepfen {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.35); color: white; }
+    100% { transform: scale(1); }
+}
+
 /* Score Anzeige oben */
 #anzeige {
     display: flex;
@@ -86,17 +168,157 @@ body {
     width: 450px;
     margin: 6px auto 10px;
     color: #FFD700;
-    font-size: 14px;
+    font-size: 12px; /* etwas kleiner, damit auch 5-stellige Punktzahlen passen */
     font-family: 'Press Start 2P', cursive;
     padding: 0 15px;
     box-sizing: border-box;
 }
 
+/* ============================================================
+   NEU: Herzen, Bomben-Ring, Ton-Knopf
+   ============================================================ */
+
+/* Die Zeile unter dem Spielfeld: Herzen links, Leiste rechts */
+#unten {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 450px;
+    margin: 12px auto 0;
+}
+
+.herz {
+    font-size: 28px;
+    margin-right: 4px;
+    transition: opacity 0.3s, filter 0.3s;
+}
+
+/* Neues Herz nach einem Warp: hüpft kurz */
+.herz.neu {
+    display: inline-block;
+    animation: herz-huepfen 0.6s;
+}
+
+@keyframes herz-huepfen {
+    0%   { transform: scale(0.3); }
+    60%  { transform: scale(1.5); }
+    100% { transform: scale(1); }
+}
+
+/* Verlorenes Herz: grau */
+.herz.leer {
+    filter: grayscale(1);
+    opacity: 0.35;
+}
+
+/* Noch nicht verdientes Herz: nur ein Hauch, damit man sieht, dass da noch Platz ist */
+.herz.unverdient {
+    filter: grayscale(1);
+    opacity: 0.1;
+}
+
+/* Der Superkraft-Ring: ein roter Kreis, der sich wie eine Uhr füllt.
+   Wie weit er voll ist, steht in --fuell (script.js setzt das, z. B. 40%). */
+#kraft {
+    --fuell: 0%;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: conic-gradient(#ff3b2f var(--fuell), #333 var(--fuell));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+    touch-action: none;
+}
+
+/* Die dunkle Mitte mit dem Bomben-Symbol */
+#kraft-symbol {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: #220000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    /* Solange der Ring nicht voll ist: Symbol grau und dunkel */
+    filter: grayscale(1) brightness(0.5);
+    transition: filter 0.2s;
+}
+
+/* Ring voll: Symbol leuchtet in Farbe, Ring pulsiert → jetzt antippen! */
+#kraft.voll {
+    cursor: pointer;
+    animation: ring-pulsieren 0.5s infinite alternate;
+}
+
+#kraft.voll #kraft-symbol {
+    filter: none;
+}
+
+@keyframes ring-pulsieren {
+    from { box-shadow: 0 0 4px #ff3b2f;  transform: scale(1); }
+    to   { box-shadow: 0 0 22px #ff6b4f; transform: scale(1.08); }
+}
+
+/* Bombe zündet: greller Blitz von der Mitte aus ... */
+#blitz {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 200, 80, 0.85) 35%, rgba(255, 80, 0, 0) 75%);
+}
+
+#spielfeld.bombe #blitz {
+    animation: bombe-blitz 0.7s ease-out;
+}
+
+@keyframes bombe-blitz {
+    0%   { opacity: 0; transform: scale(0.2); }
+    15%  { opacity: 1; transform: scale(1.3); }
+    100% { opacity: 0; transform: scale(1.6); }
+}
+
+/* ... und das ganze Spielfeld wackelt kurz */
+#spielfeld.bombe {
+    animation: wackeln 0.45s;
+}
+
+@keyframes wackeln {
+    0%, 100% { translate: 0 0; }
+    20% { translate: -8px 4px; }
+    40% { translate: 7px -5px; }
+    60% { translate: -5px 3px; }
+    80% { translate: 3px -2px; }
+}
+
+/* Herz verloren: Spielfeld-Rand blitzt kurz rot */
+#spielfeld.treffer {
+    animation: rot-blitzen 0.4s;
+}
+
+@keyframes rot-blitzen {
+    0%, 100% { box-shadow: none; }
+    30%      { box-shadow: inset 0 0 50px rgba(255, 0, 0, 0.8); }
+}
+
+/* Ton-Knopf oben in der Score-Zeile */
+#ton-knopf {
+    background: none;
+    border: none;
+    font-size: 16px;
+    padding: 0 0 0 8px;
+    cursor: pointer;
+}
+
 /* NEU: Spielanleitung unter dem Spielfeld */
 #hinweis {
     margin-top: 10px;
-    color: #8888aa;
-    font-size: 13px;
+    color: #9999bb;
+    font-size: 16px;
     font-family: sans-serif;
     text-align: center;
     line-height: 1.6;
@@ -127,6 +349,63 @@ body {
     text-align: center;
     line-height: 2;
     z-index: 10;
+}
+
+/* NEU: Pause-Anzeige – sieht aus wie Game Over, nur in Blau */
+#pause {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #99ccff;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 22px;
+    text-align: center;
+    line-height: 2;
+    z-index: 10;
+    text-shadow: 0 0 10px #3399ff;
+}
+
+#pause .klein {
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+/* NEU: "NEUER HIGHSCORE!" blinkt */
+.rekord {
+    color: #66ffcc;
+    animation: blinken-text 0.5s infinite alternate;
+}
+
+@keyframes blinken-text {
+    from { opacity: 0.4; }
+    to   { opacity: 1; }
+}
+
+/* NEU: Anleitung je nach Gerät – Finger (pointer: coarse) oder Maus/Tastatur */
+.nur-touch { display: none; }
+@media (pointer: coarse) {
+    .nur-touch { display: block; }
+    .nur-tastatur { display: none; }
+}
+
+/* NEU: Handy quer → Hinweis zum Drehen über allem */
+#drehen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background-color: rgba(0, 0, 20, 0.95);
+    color: #cfefff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 24px;
+    text-align: center;
+    padding-top: 15vh;
+    line-height: 1.6;
+}
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+    #drehen { display: block; }
 }
 
 /* Nochmal Button */

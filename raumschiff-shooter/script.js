@@ -13,6 +13,13 @@ const SCHIFF_BREITE = 80;
 // Score und Highscore
 let score = 0;
 let highscore = 0;
+// NEU: Highscore bleibt gespeichert, auch wenn man die Seite schließt
+try { highscore = parseInt(localStorage.getItem("raumschiff-highscore")) || 0; } catch (e) {}
+document.getElementById("highscore").innerText = highscore;
+let highscoreVorher = highscore; // um am Ende "NEUER HIGHSCORE!" zu zeigen
+
+// NEU: Pause (z. B. wenn man auf dem Handy kurz eine andere App öffnet)
+let pausiert = false;
 
 // Geschwindigkeit
 let geschwindigkeit = 1;
@@ -65,6 +72,208 @@ function hintergrundWechseln() {
 
 hintergrundWechseln();
 
+// Alle Bilder schon vorher laden, damit beim Warp kein schwarzes Loch entsteht
+for (let i = 1; i <= ANZAHL_BILDER; i++) {
+    new Image().src = "hintergrund/bild" + i + ".jpg";
+}
+
+
+// ============================================================
+// NEU: Warp-Effekt bei jeder Geschwindigkeitserhöhung
+// ============================================================
+// So läuft der Warp ab (insgesamt 2 Sekunden):
+//   1. Ein Schleier mit Lichtstreifen wird eingeblendet (CSS-Animation "warp")
+//   2. In der Mitte, wenn alles abgedeckt ist, tauschen wir das Bild aus
+//   3. Der Schleier wird wieder ausgeblendet – wir sind in einer neuen Gegend
+let warpStufe = 1;
+const warpAnzeige = document.getElementById("warp-anzeige");
+
+// Zeigt die Warp-Stufe oben an; hüpfen=true lässt die Anzeige kurz hüpfen
+function warpAnzeigen(huepfen) {
+    document.getElementById("warp-zahl").textContent = warpStufe;
+    if (huepfen) {
+        warpAnzeige.classList.remove("neu");
+        void warpAnzeige.offsetWidth;
+        warpAnzeige.classList.add("neu");
+    }
+}
+
+function warpStarten() {
+    warpStufe = warpStufe + 1;
+    spielfeld.dataset.warp = "WARP " + warpStufe; // dieser Text erscheint kurz in der Mitte
+    warpAnzeigen(true);
+
+    // Klasse kurz weg- und wieder dazunehmen, damit die Animation neu startet
+    spielfeld.classList.remove("warp");
+    void spielfeld.offsetWidth;
+    spielfeld.classList.add("warp");
+
+    setTimeout(hintergrundWechseln, 1000);             // Bild tauschen, wenn alles abgedeckt ist
+    setTimeout(function () {
+        spielfeld.classList.remove("warp");
+    }, 2000);
+}
+
+
+// ============================================================
+// NEU: Töne
+// ============================================================
+// Die Töne liegen als WAV im Ordner "toene" (selbst gebaut, Retro-Stil wie sfxr).
+// Wer einen Ton austauschen will: auf https://sfxr.me neu machen, gleichen Namen geben,
+// alte Datei ersetzen. Fehlt eine Datei, bleibt es an der Stelle einfach still.
+const TOENE = {};
+["laser", "explosion", "herz", "bombe", "warp"].forEach(function (name) {
+    const ton = new Audio("toene/" + name + ".wav");
+    ton.fehlt = false;
+    ton.addEventListener("error", function () { ton.fehlt = true; });
+    TOENE[name] = ton;
+});
+
+let tonAn = true;
+try { tonAn = localStorage.getItem("raumschiff-ton") !== "aus"; } catch (e) {}
+
+function tonSpielen(name) {
+    const ton = TOENE[name];
+    if (!tonAn || !ton || ton.fehlt) return;
+    // Eine Kopie abspielen, damit sich schnelle Laser-Töne überlappen dürfen
+    const kopie = ton.cloneNode();
+    kopie.volume = 0.5;
+    kopie.play().catch(function () {}); // Handy blockiert Ton vor dem ersten Tippen – dann eben still
+}
+
+const tonKnopf = document.getElementById("ton-knopf");
+function tonUmschalten() {
+    tonAn = !tonAn;
+    tonKnopf.textContent = tonAn ? "🔊" : "🔇";
+    try { localStorage.setItem("raumschiff-ton", tonAn ? "an" : "aus"); } catch (e) {}
+}
+tonKnopf.textContent = tonAn ? "🔊" : "🔇";
+tonKnopf.addEventListener("click", tonUmschalten);
+
+
+// ============================================================
+// NEU: Herzen (Leben)
+// ============================================================
+// Henrys Regel: Man startet bei Warp 1 mit nur 1 Herz.
+// Jeder zweite Warp (also alle 40 Sekunden) schenkt ein Herz dazu – höchstens 3.
+// (Vorher gab es 5 Herzen und alle 10 Sekunden ein neues. Das war zu leicht,
+// weil man sich fast jeden Fehler sofort wieder zurückholen konnte.)
+const HERZ_ALLE_WARPS = 2;
+// Jeder Asteroid, der unten durchrutscht, kostet ein Herz. Bei 0 Herzen: Game Over.
+const START_LEBEN = 1;
+const MAX_LEBEN = 3;
+let leben = START_LEBEN;
+let verdient = START_LEBEN; // wie viele Herzen man in diesem Spiel schon bekommen hat
+const herzen = document.querySelectorAll(".herz");
+
+function lebenDazu() {
+    if (leben >= MAX_LEBEN) return;
+    leben = leben + 1;
+    verdient = Math.max(verdient, leben);
+    herzenZeigen();
+    // Das neue Herz hüpft kurz, damit man es bemerkt
+    const neuesHerz = herzen[leben - 1];
+    neuesHerz.classList.remove("neu");
+    void neuesHerz.offsetWidth;
+    neuesHerz.classList.add("neu");
+}
+
+function herzenZeigen() {
+    herzen.forEach(function (herz, nummer) {
+        // Drei Zustände: voll (rot), verloren (grau), noch nicht verdient (fast unsichtbar)
+        herz.classList.toggle("leer", nummer >= leben && nummer < verdient);
+        herz.classList.toggle("unverdient", nummer >= verdient);
+    });
+}
+
+function lebenVerlieren() {
+    leben = leben - 1;
+    herzenZeigen();
+    tonSpielen("herz");
+
+    // Rand blitzt kurz rot
+    spielfeld.classList.remove("treffer");
+    void spielfeld.offsetWidth;
+    spielfeld.classList.add("treffer");
+
+    if (leben <= 0) {
+        gameOver();
+    }
+}
+
+function gameOver() {
+    spielLaeuft = false;
+    lenkFinger = null;
+    uhrenStoppen();
+
+    // Highscore speichern
+    const neuerRekord = score > highscoreVorher;
+    if (neuerRekord) {
+        try { localStorage.setItem("raumschiff-highscore", highscore); } catch (e) {}
+    }
+
+    document.getElementById("gameover").style.display = "block";
+    document.getElementById("finalscore").innerHTML =
+        "Score: " + score + "<br>WARP " + warpStufe + " erreicht" +
+        (neuerRekord ? "<br><span class='rekord'>NEUER HIGHSCORE!</span>" : "");
+}
+
+
+// ============================================================
+// NEU: Die Bombe
+// ============================================================
+// Der rote Ring lädt sich ganz langsam von selbst auf – wie in Zeitlupe.
+// Schießen hilft dabei nicht. Nach 35 Sekunden ist er voll und pulsiert.
+// Dann zündet Antippen des Rings (oder Pfeil nach oben) die Bombe:
+// ALLE Asteroiden auf dem Bildschirm explodieren auf einmal.
+// Tipp von Leo Level: Wer wartet, bis viele Asteroiden da sind, bekommt mehr Punkte.
+const BOMBE_LADEZEIT = 35000; // Millisekunden = 35 Sekunden (vorher 15, das war zu oft)
+let ladung = 0;               // wie viele Millisekunden schon geladen sind
+let ladeUhr = null;
+
+const kraftKasten = document.getElementById("kraft");
+
+function kraftZeigen() {
+    kraftKasten.style.setProperty("--fuell", (ladung / BOMBE_LADEZEIT * 100) + "%");
+    kraftKasten.classList.toggle("voll", ladung >= BOMBE_LADEZEIT);
+}
+
+// Wird alle 0,1 Sekunden aufgerufen und füllt den Ring ein kleines Stück
+function bombeLaden() {
+    if (!spielLaeuft || pausiert || ladung >= BOMBE_LADEZEIT) return;
+    ladung = Math.min(BOMBE_LADEZEIT, ladung + 100);
+    kraftZeigen();
+}
+
+function bombeZuenden() {
+    if (!spielLaeuft || pausiert || ladung < BOMBE_LADEZEIT) return;
+    ladung = 0;
+    kraftZeigen();
+    tonSpielen("bombe");
+
+    // Greller Blitz und das Spielfeld wackelt
+    spielfeld.classList.remove("bombe");
+    void spielfeld.offsetWidth;
+    spielfeld.classList.add("bombe");
+
+    // Jeder Asteroid auf dem Bildschirm explodiert und bringt Punkte
+    document.querySelectorAll(".asteroid").forEach(function (asteroid) {
+        explosionZeigen(asteroid.style.left, asteroid.style.top);
+        asteroid.remove();
+        punkteDazu();
+    });
+}
+
+// Antippen des Rings (Finger oder Maus). Der Ring liegt UNTER dem Spielfeld,
+// darum kommt er dem Schießen nicht in die Quere.
+kraftKasten.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    bombeZuenden();
+});
+
+herzenZeigen();
+kraftZeigen();
+
 
 // ============================================================
 // Raumschiff bewegen und schießen (für Tastatur UND Finger)
@@ -79,13 +288,14 @@ function schiffSetzen(neuePosition) {
 // Einen Laser abfeuern (vorher stand das direkt bei der Leertaste,
 // jetzt ist es eine Funktion, damit auch der Finger schießen kann)
 function laserSchiessen() {
-    if (!spielLaeuft) return;
+    if (!spielLaeuft || pausiert) return;
 
     const laser = document.createElement("div");
     laser.classList.add("laser");
     laser.style.left = (position + 39) + "px";
     laser.style.bottom = "100px";
     spielfeld.appendChild(laser);
+    tonSpielen("laser");
 
     // Luna Look: Schiff blitzt kurz auf, damit man merkt: Schuss ist raus
     raumschiff.classList.add("feuer");
@@ -111,7 +321,19 @@ function laserSchiessen() {
 // Tastatur (wie bisher)
 // ============================================================
 document.addEventListener("keydown", function (taste) {
-    if (!spielLaeuft) return;
+    // NEU: Nach Game Over startet Enter oder Leertaste ein neues Spiel
+    if (!spielLaeuft) {
+        if (taste.key === "Enter" || taste.key === " ") {
+            taste.preventDefault();
+            neustart();
+        }
+        return;
+    }
+    // NEU: In der Pause geht es mit irgendeiner Taste weiter
+    if (pausiert) {
+        weiterspielen();
+        return;
+    }
 
     gedrückt[taste.key] = true;
 
@@ -119,6 +341,15 @@ document.addEventListener("keydown", function (taste) {
     if (taste.key === " ") {
         taste.preventDefault(); // Seite soll nicht nach unten springen
         laserSchiessen();
+    }
+
+    // NEU: Pfeil nach oben = Bombe, M = Ton an/aus
+    if (taste.key === "ArrowUp") {
+        taste.preventDefault();
+        bombeZuenden();
+    }
+    if (taste.key === "m" || taste.key === "M") {
+        tonUmschalten();
     }
 });
 
@@ -128,7 +359,7 @@ document.addEventListener("keyup", function (taste) {
 
 // Raumschiff bewegt sich sanft
 setInterval(function () {
-    if (!spielLaeuft) return;
+    if (!spielLaeuft || pausiert) return;
     if (gedrückt["ArrowRight"]) {
         schiffSetzen(position + 5);
     }
@@ -160,6 +391,12 @@ spielfeld.addEventListener("pointerdown", function (e) {
     if (!spielLaeuft) return; // bei Game Over darf der NOCHMAL-Knopf ganz normal klicken
     e.preventDefault();
 
+    // NEU: In der Pause heißt Tippen "weiterspielen" (kein Schuss)
+    if (pausiert) {
+        weiterspielen();
+        return;
+    }
+
     // Jedes Aufsetzen ist ein Schuss
     laserSchiessen();
 
@@ -173,7 +410,7 @@ spielfeld.addEventListener("pointerdown", function (e) {
 });
 
 spielfeld.addEventListener("pointermove", function (e) {
-    if (!spielLaeuft || e.pointerId !== lenkFinger) return;
+    if (!spielLaeuft || pausiert || e.pointerId !== lenkFinger) return;
 
     // Wie weit ist der Finger gerutscht? Durch die Skala teilen,
     // weil das Spielfeld auf dem Handy kleiner oder größer gezoomt ist.
@@ -229,6 +466,7 @@ function asteroidErstellen() {
             clearInterval(fallen);
             return;
         }
+        if (pausiert) return; // in der Pause bleibt der Asteroid stehen
 
         asteroidY = asteroidY + geschwindigkeit;
         asteroid.style.top = asteroidY + "px";
@@ -238,23 +476,88 @@ function asteroidErstellen() {
 
             if (asteroid.parentNode) {
                 asteroid.remove();
-                spielLaeuft = false;
-                lenkFinger = null;
-                document.getElementById("gameover").style.display = "block";
-                document.getElementById("finalscore").innerText = "Score: " + score;
+                lebenVerlieren(); // NEU: durchgerutscht → ein Herz weniger (bei 0 Herzen: Game Over)
             }
         }
     }, 20);
 }
 
-// Alle 2 Sekunden ein neuer Asteroid
-setInterval(asteroidErstellen, 2000);
+// ============================================================
+// NEU: Spieluhren – wann kommt der nächste Asteroid, wann der nächste Warp?
+// ============================================================
+// Vorher liefen diese Uhren einfach immer weiter, auch nach Game Over.
+// Dadurch kam nach NOCHMAL der erste Warp manchmal schon nach 1 Sekunde.
+// Jetzt starten wir sie bei jedem neuen Spiel frisch.
+let asteroidUhr = null;
+let warpUhr = null;
 
-// Alle 10 Sekunden schneller
-setInterval(function () {
-    if (!spielLaeuft) return;
-    geschwindigkeit = geschwindigkeit + 0.5;
-}, 10000);
+// Je höher der Warp, desto öfter kommen Asteroiden:
+// Warp 1: alle 2 Sekunden, jeder Warp ABSTAND_SCHRITT schneller, nie schneller als alle 0,8 Sekunden
+const WARP_ZEIT = 20000;        // alle 20 Sekunden ein Warp (vorher 10)
+const TEMPO_SCHRITT = 0.3;      // so viel schneller fallen die Asteroiden pro Warp (vorher 0.5)
+const ABSTAND_SCHRITT = 150;    // so viel öfter kommen Asteroiden pro Warp (Millisekunden)
+function asteroidAbstand() {
+    return Math.max(800, 2000 - (warpStufe - 1) * ABSTAND_SCHRITT);
+}
+
+function naechsterAsteroid() {
+    asteroidUhr = setTimeout(function () {
+        asteroidErstellen();
+        naechsterAsteroid();
+    }, asteroidAbstand());
+}
+
+// Alle 20 Sekunden: etwas schneller, Warp – und bei jedem zweiten Warp ein Herz dazu
+function warpSchritt() {
+    if (!spielLaeuft || pausiert) return;
+    geschwindigkeit = geschwindigkeit + TEMPO_SCHRITT;
+    warpStarten(); // NEU: schneller = Warp in eine neue Gegend
+    tonSpielen("warp");
+    if (warpStufe % HERZ_ALLE_WARPS === 0) lebenDazu();
+}
+
+function uhrenStarten() {
+    uhrenStoppen();
+    naechsterAsteroid();
+    warpUhr = setInterval(warpSchritt, WARP_ZEIT);
+    ladeUhr = setInterval(bombeLaden, 100); // NEU: Bomben-Ring lädt sich langsam auf
+}
+
+function uhrenStoppen() {
+    clearTimeout(asteroidUhr);
+    clearInterval(warpUhr);
+    clearInterval(ladeUhr);
+}
+
+
+// ============================================================
+// NEU: Pause, wenn man die App wechselt
+// ============================================================
+// Sonst würden im Hintergrund Asteroiden durchrutschen und Herzen kosten.
+function pausieren() {
+    if (!spielLaeuft || pausiert) return;
+    pausiert = true;
+    uhrenStoppen();
+    lenkFinger = null;
+    document.getElementById("pause").style.display = "block";
+}
+
+function weiterspielen() {
+    if (!pausiert) return;
+    pausiert = false;
+    document.getElementById("pause").style.display = "none";
+    uhrenStarten(); // Achtung: der Warp-Zähler beginnt dabei wieder bei 20 Sekunden
+}
+
+document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pausieren();
+});
+
+// Handy quer gedreht? Dann erscheint der Dreh-Hinweis (style.css) – und das Spiel pausiert
+const querFormat = window.matchMedia("(orientation: landscape) and (pointer: coarse) and (max-height: 500px)");
+querFormat.addEventListener("change", function () {
+    if (querFormat.matches) pausieren();
+});
 
 // Kollision prüfen
 function kollisionPruefen(laser) {
@@ -279,38 +582,65 @@ function kollisionPruefen(laser) {
             asteroid.remove();
             laser.remove();
 
-            // Explosion erstellen
-            const explosion = document.createElement("div");
-            explosion.classList.add("explosion");
-            explosion.innerText = "💥";
-            explosion.style.left = x;
-            explosion.style.top = y;
-            spielfeld.appendChild(explosion);
-
-            setTimeout(function () {
-                explosion.remove();
-            }, 400);
-
-            score = score + 100;
-            document.getElementById("score").innerText = score;
-
-            if (score > highscore) {
-                highscore = score;
-                document.getElementById("highscore").innerText = highscore;
-            }
+            explosionZeigen(x, y);
+            tonSpielen("explosion");
+            punkteDazu();
         }
     });
+}
+
+// Punkte für einen zerstörten Asteroiden (beim Laser UND bei der Bombe)
+function punkteDazu() {
+    score = score + 100 * warpStufe; // je höher der Warp, desto mehr Punkte pro Treffer
+    document.getElementById("score").innerText = score;
+
+    if (score > highscore) {
+        highscore = score;
+        document.getElementById("highscore").innerText = highscore;
+    }
+}
+
+// Explosion an einer Stelle zeigen (vorher stand das direkt beim Treffer,
+// jetzt brauchen wir es auch für die Bombe)
+function explosionZeigen(x, y) {
+    const explosion = document.createElement("div");
+    explosion.classList.add("explosion");
+    explosion.innerText = "💥";
+    explosion.style.left = x;
+    explosion.style.top = y;
+    spielfeld.appendChild(explosion);
+
+    setTimeout(function () {
+        explosion.remove();
+    }, 400);
 }
 
 // Neustart
 function neustart() {
     hintergrundWechseln(); // neues Spiel, neues Bild
+    warpStufe = 1;
+    warpAnzeigen(false);
+    spielfeld.classList.remove("warp");
     spielLaeuft = true;
     score = 0;
     geschwindigkeit = 1;
     lenkFinger = null;
+    leben = START_LEBEN; // NEU: wieder mit 1 Herz anfangen
+    verdient = START_LEBEN;
+    pausiert = false;
+    document.getElementById("pause").style.display = "none";
+    highscoreVorher = highscore;
+    ladung = 0;          // NEU: Bomben-Ring wieder leer
+    kraftZeigen();
+    spielfeld.classList.remove("bombe");
+    herzenZeigen();
+    spielfeld.classList.remove("treffer");
     document.getElementById("score").innerText = 0;
     document.getElementById("gameover").style.display = "none";
     document.querySelectorAll(".asteroid").forEach(a => a.remove());
     document.querySelectorAll(".laser").forEach(l => l.remove());
+    uhrenStarten(); // NEU: Uhren frisch starten
 }
+
+// Los geht's!
+uhrenStarten();

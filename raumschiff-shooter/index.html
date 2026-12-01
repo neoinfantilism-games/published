@@ -13,7 +13,8 @@
     <link rel="stylesheet" href="style.css">
 
     <!-- Arcade Schrift von Google -->
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- NEU: "Orbitron" ist eine Weltraum-Schrift für die Warp-Anzeige -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -21,10 +22,15 @@
      damit wir sie als Ganzes größer oder kleiner machen können -->
 <div id="buehne">
 
+    <!-- NEU: Warp-Stufe (unser Level) ganz oben -->
+    <div id="warp-anzeige">WARP <span id="warp-zahl">1</span></div>
+
     <!-- Score Anzeige -->
     <div id="anzeige">
         <span>Score: <span id="score">0</span></span>
         <span>Highscore: <span id="highscore">0</span></span>
+        <!-- NEU: Ton an/aus -->
+        <button id="ton-knopf" aria-label="Ton an oder aus">🔊</button>
     </div>
 
     <!-- Das ist unser Spielfeld -->
@@ -33,6 +39,15 @@
         <!-- Das ist unser Raumschiff -->
         <div id="raumschiff">
             <img id="raumschiff-bild" src="raumschiff.png" width="80" draggable="false">
+        </div>
+
+        <!-- NEU: Greller Blitz, wenn die Bombe zündet -->
+        <div id="blitz"></div>
+
+        <!-- NEU: Pause-Anzeige (wenn man die App wechselt) -->
+        <div id="pause">
+            PAUSE<br>
+            <span class="klein">Tippen oder Taste drücken<br>zum Weiterspielen</span>
         </div>
 
         <!-- Game Over Anzeige -->
@@ -44,14 +59,29 @@
 
     </div>
 
+    <!-- NEU: Leben (links) und Bomben-Ring (rechts) -->
+    <div id="unten">
+        <div id="herzen">
+            <span class="herz">❤️</span><span class="herz">❤️</span><span class="herz">❤️</span>
+        </div>
+        <!-- Roter Lade-Ring: füllt sich langsam von selbst (35 Sekunden), in der Mitte die Bombe -->
+        <div id="kraft" role="button" aria-label="Bombe zünden">
+            <div id="kraft-symbol">💣</div>
+        </div>
+    </div>
+
     <!-- NEU (Handy): kurze Spielanleitung unter dem Spielfeld -->
     <div id="hinweis">
-        📱 Ziehen = fliegen · Tippen = schießen<br>
-        ⌨️ Pfeiltasten = fliegen · Leertaste = schießen<br>
+        <!-- Auf dem Handy sieht man nur die Finger-Zeile, am Rechner nur die Tasten-Zeile -->
+        <div class="nur-touch">Ziehen = fliegen · Tippen = schießen<br>Roter Ring voll? Antippen = Bombe!</div>
+        <div class="nur-tastatur">← → fliegen · Leertaste schießen · ↑ Bombe · M Ton</div>
         <span id="bildnachweis">Hintergrundbilder: NASA, ESA, JPL-Caltech</span>
     </div>
 
 </div>
+
+<!-- NEU: Hinweis, wenn das Handy quer gehalten wird -->
+<div id="drehen">📱↻<br>Bitte das Handy<br>hochkant halten</div>
 
     <!-- Hier laden wir unser JavaScript -->
     <script src="script.js"></script>

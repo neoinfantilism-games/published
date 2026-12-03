@@ -106,23 +106,23 @@ body.schatten .wahl small{color:#B9B2D6}
 // wirkung: wie stark Nähe (n), Halt (h) und Freiraum (f) bei diesem Typ wirken
 // gut/sonst: typische Gesten, wenn die Pflege besonders gut passt / normal
 const TYPEN = {
-  loewenzahn: { name:"Ein Löwenzahn", kurz:"Löwenzahn", start:{n:45,h:45,f:45}, wirkung:{n:1,h:1,f:1.1},
+  loewenzahn: { name:"Ein Löwenzahn", kurz:"Löwenzahn", start:{n:12,h:12,f:12}, wirkung:{n:1,h:1,f:1.1},
     text:"Robust von Anfang an. Ein Löwenzahn wächst durch jeden Asphalt. Egal, was du getan hast: Er hat etwas daraus gemacht.",
     gut:["Es zuckt mit den Schultern und grinst.","Zwei Minuten später pfeift es schon wieder.","Es klaut sich einen Keks und ist weg."],
     sonst:["Es zuckt mit den Schultern.","Fünf Minuten später lacht es schon wieder.","Es geht Fußball spielen, als wäre nichts gewesen."] },
-  orchidee: { name:"Eine Orchidee", kurz:"Orchidee", start:{n:55,h:40,f:30}, wirkung:{n:1.5,h:1,f:0.7},
+  orchidee: { name:"Eine Orchidee", kurz:"Orchidee", start:{n:18,h:10,f:6}, wirkung:{n:1.5,h:1,f:0.7},
     text:"Dein Samen war von Anfang an empfindsam. Orchideen spüren schlechte Zeiten stärker als andere, und gute auch. Mit Nähe blühen sie prächtig auf.",
     gut:["Seine Augen werden feucht, aber es lächelt.","Es drückt sich noch einen langen Moment an dich.","Am Abend liegt ein gemaltes Herz auf deinem Kissen."],
     sonst:["Es nickt. Die Unterlippe zittert ein bisschen.","Es zieht sich die Kapuze tief ins Gesicht.","Aus seinem Zimmer kommt sehr traurige Musik."] },
-  eiche: { name:"Eine Eiche", kurz:"Eiche", start:{n:35,h:45,f:50}, wirkung:{n:1,h:0.8,f:1.4},
+  eiche: { name:"Eine Eiche", kurz:"Eiche", start:{n:8,h:12,f:16}, wirkung:{n:1,h:0.8,f:1.4},
     text:"Langsam, still, gründlich. Eine Eiche braucht Jahre, bis man sieht, was in ihr steckt. Dann steht sie fest, für immer.",
     gut:["Am Abend sitzt es plötzlich neben dir auf dem Sofa.","Drei Tage später sagt es: „Danke übrigens.“","Es sagt nichts. Aber es bleibt im Raum."],
     sonst:["„Hm.“ Mehr kommt heute nicht.","Es geht zwei Stunden allein spazieren.","Es denkt sehr lange nach. Sehr, sehr lange."] },
-  wildrose: { name:"Eine Wildrose", kurz:"Wildrose", start:{n:40,h:30,f:55}, wirkung:{n:1,h:1.4,f:0.8},
+  wildrose: { name:"Eine Wildrose", kurz:"Wildrose", start:{n:11,h:6,f:16}, wirkung:{n:1,h:1.4,f:0.8},
     text:"Temperament, Dornen und unglaublich viel Kraft. Eine Wildrose wächst über jeden Zaun. Gut, dass jemand ihr Halt gegeben hat.",
     gut:["„Boah. Okay. Fair.“ Die Tür knallt, aber leiser als sonst.","Es diskutiert nur noch zehn Minuten statt einer Stunde.","Es schnaubt. Dann hilft es freiwillig beim Abwasch."],
     sonst:["Türknall. Zehn Minuten später: „Gibt's noch Pudding?“","Es malt ein Protestplakat. Mit Rechtschreibfehlern.","Lautes Stampfen bis in den Keller."] },
-  sonnenblume: { name:"Eine Sonnenblume", kurz:"Sonnenblume", start:{n:45,h:35,f:55}, wirkung:{n:1.1,h:0.8,f:1.3},
+  sonnenblume: { name:"Eine Sonnenblume", kurz:"Sonnenblume", start:{n:13,h:7,f:17}, wirkung:{n:1.1,h:0.8,f:1.3},
     text:"Offen, laut, immer dem Licht nach. Eine Sonnenblume will raus zu den anderen und dreht sich doch immer wieder nach dir um.",
     gut:["Drei Freunde wissen es schon.","Es tanzt durch die Küche.","Es umarmt dich und erzählt es sofort in der Klassengruppe."],
     sonst:["„Jaja.“ Und weg ist es, zu den anderen.","Es ruft sofort die beste Freundin an, um sich zu beschweren.","Es zieht los, lacht aber schon an der Haustür wieder."] }
@@ -246,11 +246,14 @@ const KULTUREN = {
 
 // ---------- ZUSTAND ----------
 let S = {};
+const zufall = (a,b) => a + Math.floor(Math.random()*(b-a+1));
 function neuesSpiel(schatten){
   const keys = Object.keys(TYPEN);
   const typ = keys[Math.floor(Math.random()*keys.length)];
   const st = TYPEN[typ].start;
-  S = { schatten, typ, runde:0, n:st.n, h:st.h, f:st.f, alt:null,
+  // Startwerte: typisch für den Typ, mit etwas Zufall (±3), immer im linken Fünftel
+  const um = v => Math.max(4, Math.min(20, v + zufall(-3,3)));
+  S = { schatten, typ, runde:0, n:um(st.n), h:um(st.h), f:um(st.f), alt:null,
         egal:0, wahlIndex:null, verlauf:[] };
 }
 
@@ -399,10 +402,12 @@ function lotterie(){
     <div><b>4</b> · Mit 21 zeigt sich, was gewachsen ist.</div>
   </div>
   <div class="platz"></div>
+  <button class="knopf" id="drehen">Lotterie starten</button>
   <button class="knopf versteckt" id="ziehen">Los geht's</button>`);
+  document.getElementById("lotto-ei").classList.remove("wackeln");
   // Walzen-Animation: schnell, dann sanft abbremsen bis „???“
   const walze = document.getElementById("walze"), zeile = 48, runde = namen.length*zeile;
-  const ziel = 6*runde + 5*zeile, dauer = 3600, t0 = performance.now();
+  const ziel = 6*runde + 5*zeile, dauer = 3600; let t0;
   function schritt(t){
     const p = Math.min(1,(t-t0)/dauer), e = 1-Math.pow(1-p,3);
     walze.style.transform = `translateY(${-((ziel*e)%runde)}px)`;
@@ -413,7 +418,11 @@ function lotterie(){
       document.getElementById("ziehen").classList.remove("versteckt");
     }, 400);
   }
-  requestAnimationFrame(schritt);
+  klick("drehen", ()=>{
+    document.getElementById("drehen").classList.add("versteckt");
+    document.getElementById("lotto-ei").classList.add("wackeln");
+    t0 = performance.now(); requestAnimationFrame(schritt);
+  });
   klick("ziehen", situation);
 }
 
@@ -457,14 +466,16 @@ function waehle(i){
   S.alt = {n:S.n, h:S.h, f:S.f};
   if (i === "egal"){
     S.egal++;
-    ["n","h","f"].forEach(k=>S[k]=Math.max(3,S[k]-9));
+    ["n","h","f"].forEach(k=>S[k]=Math.max(3,S[k]-zufall(6,10)));
     S.wahlIndex = "egal";
     S.verlauf.push({alter:J.alter, egal:true, titel:J.egal.sagt});
   } else {
     const w = J.wahl[+i]; S.wahlIndex = +i;
     ["n","h","f"].forEach(k=>{
-      if (k===w.art) S[k] = Math.min(100, S[k] + Math.round(11*T.wirkung[k]));
-      else S[k] = Math.max(5, S[k] - 3);
+      // Gewählte Leiste wächst kräftig (12–20, je nach Typ etwas mehr oder weniger),
+      // die anderen schwanken leicht (−1 bis +3). Im Schnitt landet man mit 21 bei etwa 80 %.
+      if (k===w.art) S[k] = Math.min(100, S[k] + Math.round(zufall(12,20)*(0.75+0.25*T.wirkung[k])));
+      else S[k] = Math.max(3, Math.min(100, S[k] + zufall(-1,3)));
     });
     S.verlauf.push({alter:J.alter, art:w.art, titel:w.titel, karte:w.karte});
   }

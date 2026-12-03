@@ -34,6 +34,11 @@
         .spiele a:hover { background: #FFD700; color: #000022; }
         .spiele small { display: block; font-size: 8px; color: #8899cc; }
         .spiele a:hover small { color: #000022; }
+        /* Beta-Bereich: weit unten, man muss erst scrollen */
+        .beta { margin-top: 120vh; width: 100%; max-width: 420px; }
+        .beta h2 { font-size: 12px; color: #8899cc; text-align: center; }
+        .spiele.beta-liste a { border-style: dashed; border-color: #8899cc; color: #8899cc; }
+        .spiele.beta-liste a:hover { background: #8899cc; color: #000022; }
     </style>
 </head>
 <body>
@@ -55,5 +60,18 @@
             </a>
         </li>
     </ul>
+
+    <!-- Beta: noch nicht fertige Spiele, absichtlich weit unten -->
+    <section class="beta">
+        <h2>Beta</h2>
+        <ul class="spiele beta-liste">
+            <li>
+                <a href="supermom/">
+                    Supermom (Beta)
+                    <small>Ein Tamagotchi f&uuml;r Eltern &middot; was wird aus deinem Samen?</small>
+                </a>
+            </li>
+        </ul>
+    </section>
 </body>
 </html>

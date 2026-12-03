@@ -60,12 +60,14 @@ body.schatten .blase.kind{background:#3A3550;color:#F1EEFB}
 body.schatten .blase.mama{background:#F1EEFB;color:#2A2440}
 .regie{align-self:center;font-size:15px;color:var(--grau);font-style:italic;text-align:center}
 /* ===== Wahl ===== */
-.wahl{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;color:#2A2440;border-radius:16px;padding:12px 14px}
+.wahl{display:flex;gap:12px;align-items:center;align-self:flex-end;width:92%;text-align:left;background:#2A2440;color:#fff;border-radius:18px;border-bottom-right-radius:4px;padding:12px 14px}
 .wahl b{display:block;font-size:18px}
-.wahl small{display:block;font-size:15px;color:#5B5470;margin-top:2px}
-body.schatten .wahl{background:#3A3550;color:#F1EEFB}
-body.schatten .wahl small{color:#B9B2D6}
-.wahl.egal{background:#1A1823;border:1px solid #6F678F;color:#F1EEFB}
+.wahl small{display:block;font-size:15px;color:#D9D3EE;margin-top:2px}
+.wahl svg.symbol{background:#fff;border-radius:50%;padding:4px;width:38px;height:38px}
+body.schatten .wahl{background:#F1EEFB;color:#2A2440}
+body.schatten .wahl small{color:#5B5470}
+body.schatten .wahl.egal{background:#F1EEFB;border:2px solid #D7263D;color:#2A2440}
+.wahl.egal{border:2px solid #D7263D}
 .symbol{flex-shrink:0}
 /* ===== Leisten ===== */
 .leisten{display:flex;flex-direction:column;gap:7px}
@@ -146,85 +148,97 @@ const TYPEN = {
 // szene: kleine erzählte Geschichte · kind: was das Kind sagt · regie: Bühnenanweisung
 // wahl: drei Antworten (art n/h/f), jede mit eigener Reaktion des Kindes und Supermom-Text
 const JAHRE = [
- { alter:10, emo:"🚨", szene:"Erster Tag an der neuen Schule. Um 9:14 Uhr heulen im ganzen Gebäude die Sirenen. 600 Kinder stehen im Regen auf dem Schulhof. Um 15 Uhr kommt dein Kind nach Hause, sehr still.",
-   kind:["Mama, das mit dem Feueralarm … das war ich. Aus Versehen.","Jetzt kennt mich die ganze Schule."], regie:"Es schaut auf seine Schuhe.",
+ { alter:10, emo:"🚨", typ:{"loewenzahn": {"kind": ["Mama, das mit dem Feueralarm … das war ich. Aus Versehen.", "Jetzt kennt mich immerhin die ganze Schule."], "regie": "Es zuckt mit den Schultern. Ein bisschen zu lässig."}, "eiche": {"kind": ["Der Feueralarm heute. Das war ich. Aus Versehen.", "Jetzt kennt mich die ganze Schule."], "regie": "Das sagt es beim Abendessen, zwischen zwei Bissen. Dann isst es weiter."}, "wildrose": {"kind": ["Mama, das mit dem Feueralarm … das war ich. Aus Versehen! Der Knopf war viel zu leicht zu drücken!", "Und jetzt kennt mich die ganze Schule."], "regie": "Die Schultasche fliegt in die Ecke. Es verschränkt die Arme."}, "sonnenblume": {"kind": ["Mama, das mit dem Feueralarm … das war ich. Aus Versehen.", "Jetzt kennt mich die ganze Schule. Ich hab schon 30 neue Follower."], "regie": "Es weiß nicht, ob es stolz sein soll oder im Boden versinken."}},
+   szene:"Erster Tag an der neuen Schule. Um 9:14 Uhr heulen im ganzen Gebäude die Sirenen. 600 Kinder stehen im Regen auf dem Schulhof. Um 15 Uhr kommt dein Kind nach Hause.",
+   kind:["Mama, das mit dem Feueralarm … das war ich. Aus Versehen.","Jetzt kennt mich die ganze Schule."], regie:"Es ist sehr still und schaut auf seine Schuhe.",
    wahl:[
     {art:"n", titel:"nimmst es in den Arm", sagt:"Komm her. Das ist mir damals auch fast passiert.", reaktion:"K:Echt? Was hast du gemacht?|E:Es will die ganze Geschichte hören, zweimal.", karte:"Du hast getröstet, bevor du Lösungen gesucht hast. So spürt dein Kind: Mit meiner Peinlichkeit bin ich nicht allein."},
     {art:"h", titel:"gehst mit zur Schulleitung", sagt:"Wir entschuldigen uns morgen zusammen.", reaktion:"K:Muss das sein?|E:Am nächsten Morgen hält es trotzdem deine Hand. Ganz kurz.", karte:"Du hast gezeigt, wie man zu einem Fehler steht. Und dass man dabei nicht allein sein muss."},
     {art:"f", titel:"lässt es die Sache selbst drehen", sagt:"Tja. Freunde finden ist jetzt jedenfalls kein Problem mehr.", reaktion:"Es prustet los. Am nächsten Tag nennen es alle „Sirene“, und es findet das cool.", karte:"Du hast ihm zugetraut, das selbst zu drehen. Humor ist auch eine Art, jemanden aufzufangen."}],
    egal:{sagt:"Mhm. Und was gibt's zu essen?", kind:"Cool, kein Ärger! … Die anderen Eltern waren alle in der Schule. Aber egal."} },
- { alter:11, emo:"💸", szene:"Die Bank schickt eine SMS: 340 Euro an einen Spieleanbieter. Du rufst die Bank an, die Polizei fast auch. Dann kommt aus dem Kinderzimmer ein Jubelschrei.",
+ { alter:11, emo:"💸", typ:{"orchidee": {"kind": ["Mama … ich hab mit deinem Handy was im Spiel gekauft.", "Ein goldenes Pferd. Bist du jetzt sehr böse?"], "regie": "Es hält dir den Bildschirm hin. Die Hand zittert ein bisschen. Das Pferd glitzert."}, "eiche": {"kind": ["Ich hab mit deinem Handy was im Spiel gekauft. Ich hab vorher drei Wochen recherchiert.", "Ein goldenes Pferd. Das seltenste im ganzen Spiel."], "regie": "Es hält dir den Bildschirm hin und erklärt dir alle Werte des Pferdes. Alle."}, "wildrose": {"kind": ["JAAA! Mama, ich hab mit deinem Handy was im Spiel gekauft.", "Und bevor du was sagst: Alle anderen haben auch ein goldenes Pferd!"], "regie": "Es hält dir den Bildschirm hin, das Kinn nach vorn. Das Pferd glitzert."}, "sonnenblume": {"kind": ["JAAA! Mama, ich hab mit deinem Handy was im Spiel gekauft.", "Guck: ein goldenes Pferd! Die ganze Klasse ist schon neidisch!"], "regie": "Das Handy brummt vor Nachrichten. Das Pferd glitzert."}},
+   szene:"Die Bank schickt eine SMS: 340 Euro an einen Spieleanbieter. Du rufst die Bank an, die Polizei fast auch. Dann kommt aus dem Kinderzimmer ein Jubelschrei.",
    kind:["JAAA! Mama, ich hab mit deinem Handy was im Spiel gekauft.","Aber guck: Ich hab jetzt ein goldenes Pferd!"], regie:"Es hält dir stolz den Bildschirm hin. Das Pferd glitzert.",
    wahl:[
     {art:"n", titel:"atmest tief durch und lachst", sagt:"Zeig mal das Pferd. Und dann reden wir.", reaktion:"E:Es zeigt dir eine halbe Stunde lang jedes Pferd. Dann sagt es leise:|K:War echt dumm, oder?", karte:"Du hast zuerst dein Kind gesehen und dann das Geld. So traut es sich, dir auch seine Dummheiten zu zeigen."},
     {art:"h", titel:"vereinbarst eine Abzahlung", sagt:"Fünf Euro im Monat vom Taschengeld. Und eine Sperre aufs Handy.", reaktion:"E:Es rechnet nach.|K:Das sind ja … 68 Monate! Da bin ich fast 17!", karte:"Du hast eine klare Grenze gezogen. Kinder fühlen sich sicherer, wenn Regeln halten."},
     {art:"f", titel:"lässt es selbst den Support anschreiben", sagt:"Du hast es gekauft, du holst es zurück.", reaktion:"Es schreibt drei Mails, eine davon auf Englisch. Nach zwei Wochen sind 340 Euro zurück. Es ist sehr stolz.", karte:"Du hast ihm Verantwortung gegeben. Wer die Mail selbst schreibt, vergisst die Lektion nie."}],
    egal:{sagt:"Ist ja nur Geld.", kind:"Yes! Morgen kauf ich noch das Einhorn. … Bisschen komisch, dass du gar nicht sauer bist."} },
- { alter:12, emo:"💚", szene:"Aus dem Bad riecht es nach Chemie. Im Flur sind grüne Fußspuren. Der Hund kommt um die Ecke und sieht aus wie ein Salat.",
+ { alter:12, emo:"💚", typ:{"orchidee": {"kind": ["Ich hab mir die Haare grün gefärbt. Sag ehrlich: Sieht es schrecklich aus?", "Das Waschbecken auch. Und den Hund … ein bisschen."], "regie": "Es steht unsicher in der Badezimmertür und schaut, was dein Gesicht macht."}, "eiche": {"kind": ["Ich hab mir die Haare grün gefärbt. Hab ich seit einem Jahr geplant.", "Das Waschbecken war nicht geplant. Der Hund auch nicht."], "regie": "Es steht ganz ruhig da. Der Hund wedelt. Grün."}, "wildrose": {"kind": ["Ich hab mir die Haare grün gefärbt. Und ich färb sie NICHT zurück!", "Das Waschbecken auch. Und den Hund … ein bisschen."], "regie": "Es hat die Arme verschränkt. Der Hund wedelt. Grün."}, "sonnenblume": {"kind": ["Ich hab mir die Haare grün gefärbt. Meine beste Freundin auch, wir sind jetzt Zwillinge!", "Das Waschbecken auch. Und den Hund … ein bisschen."], "regie": "Es macht Selfies vor dem Spiegel. Der Hund wedelt. Grün."}},
+   szene:"Aus dem Bad riecht es nach Chemie. Im Flur sind grüne Fußspuren. Der Hund kommt um die Ecke und sieht aus wie ein Salat.",
    kind:["Ich hab mir die Haare grün gefärbt.","Das Waschbecken auch. Und den Hund … ein bisschen."], regie:"Der Hund wedelt. Grün.",
    wahl:[
     {art:"n", titel:"findest es mutig und machst ein Foto", sagt:"Steht dir. Dem Hund weniger. Komm, Familienfoto!", reaktion:"Das Foto hängt bis heute am Kühlschrank. Das Kind tut so, als fände es das peinlich.", karte:"Du hast sein neues Ich gefeiert. In einem Alter, in dem man sich selbst fremd ist, ist das Gold wert."},
     {art:"h", titel:"putzt mit ihm gemeinsam", sagt:"Nächstes Mal fragst du vorher. Jetzt: Schwamm.", reaktion:"Zwei Stunden schrubben. Irgendwann lacht ihr beide so, dass ihr euch hinsetzen müsst.", karte:"Du hast eine Regel gesetzt und mit angepackt. Halt heißt nicht, allein gelassen zu werden."},
     {art:"f", titel:"sagst: „Dein Kopf, deine Sache.“", sagt:"Dein Kopf, deine Entscheidung. Das Bad putzt du aber.", reaktion:"Es putzt. Langsam, mit Musik. Das Bad war noch nie so sauber.", karte:"Du hast ihm das Recht auf seinen eigenen Körper gelassen. Das ist ein großes Geschenk."}],
    egal:{sagt:"Mach doch.", kind:"Krass, gar kein Stress! … Hätte schon gern gewusst, ob es dir gefällt."} },
- { alter:13, emo:"🎉", szene:"Freitag, 17 Uhr. Es klingelt. Und klingelt. Vor der Tür stehen Jugendliche, die du nie gesehen hast. Einer hat eine Musikbox dabei, so groß wie ein Kühlschrank.",
+ { alter:13, emo:"🎉", typ:{"loewenzahn": {"kind": ["Ich hab 40 Leute zu meinem Geburtstag eingeladen. Über Insta.", "Ich kenn so ungefähr zwölf. Wird schon passen."], "regie": "Es macht schon mal die Chips auf."}, "orchidee": {"kind": ["Ich hab 40 Leute zu meinem Geburtstag eingeladen. Über Insta. Ich dachte, sonst kommt keiner.", "Ich kenn so ungefähr zwölf."], "regie": "Es steht hinter dir im Flur und schaut, ob du böse wirst."}, "eiche": {"kind": ["Ich wollte eigentlich nur drei Leute einladen. Über Insta.", "Jetzt sind es 40. Ich kenn so ungefähr zwölf."], "regie": "Es starrt auf die Tür wie auf ein Gewitter."}, "wildrose": {"kind": ["Ich hab 40 Leute zu meinem Geburtstag eingeladen. Über Insta. Ist schließlich MEIN Geburtstag!", "Ich kenn so ungefähr zwölf."], "regie": "Es dreht die Musikbox schon mal lauter."}},
+   szene:"Freitag, 17 Uhr. Es klingelt. Und klingelt. Vor der Tür stehen Jugendliche, die du nie gesehen hast. Einer hat eine Musikbox dabei, so groß wie ein Kühlschrank.",
    kind:["Ich hab 40 Leute zu meinem Geburtstag eingeladen. Über Insta.","Ich kenn so ungefähr zwölf."], regie:"Das Handy vibriert ununterbrochen.",
    wahl:[
     {art:"n", titel:"backst einen riesigen Kuchen", sagt:"Wer kommt, kriegt Kuchen. Und du kriegst eine Umarmung.", reaktion:"Am Ende des Abends sagt ein fremdes Mädchen: „Deine Mama ist voll nett.“ Dein Kind wird rot und strahlt.", karte:"Du hast seine Freude mitgetragen. Kinder, die sich angenommen fühlen, suchen weniger Bestätigung bei Fremden."},
     {art:"h", titel:"sagst: „Höchstens 15, und nur Leute, die du kennst.“", sagt:"Party ja. Fremde nein. Und ich bin da.", reaktion:"K:Du ruinierst mein Leben!|E:Um 22 Uhr, als alle weg sind:|K:War eigentlich voll schön.", karte:"Du hast es geschützt, ohne ihm den Spaß zu nehmen. Grenzen sind die Wände, in denen man feiern kann."},
     {art:"f", titel:"schickst es selbst zur Tür", sagt:"Du hast sie eingeladen, du schickst sie heim.", reaktion:"E:28 Leute, jeder einzeln an der Tür. Danach sagt es:|K:Ich lade nie wieder jemanden ein.|E:Das hält zwei Wochen.", karte:"Du hast ihm zugetraut, ein Chaos selbst zu ordnen. Daran wächst man."}],
    egal:{sagt:"Mir doch egal, wer da kommt.", kind:"Beste Party ever! Ein Typ hat den Kühlschrank mitgenommen. … Wo warst du eigentlich?"} },
- { alter:14, emo:"🚪", szene:"Seit drei Tagen kommt dein Kind nur noch zum Zähneputzen aus dem Zimmer. Auf der Tür klebt ein Zettel: „BETRETEN VERBOTEN. AUCH FÜR DICH.“ Darunter, kleiner: „Vor allem für dich.“",
+ { alter:14, emo:"🚪", typ:{"loewenzahn": {"kind": ["Ich komm erst mal nicht aus meinem Zimmer.", "Ist nichts Schlimmes. Stell das Essen vor die Tür."], "regie": "Hinter der Tür läuft Musik. Ab und zu hört man es mitsingen."}, "orchidee": {"kind": ["Ich komm nie wieder aus meinem Zimmer.", "Mir geht's einfach nicht gut. Stell das Essen vor die Tür."], "regie": "Hinter der Tür läuft sehr traurige Musik. Und manchmal hört man es weinen."}, "eiche": {"kind": ["Ich bleib in meinem Zimmer.", "Stell das Essen vor die Tür."], "regie": "Hinter der Tür ist es ganz still. Seit drei Tagen."}, "sonnenblume": {"kind": ["Ich komm nie wieder aus meinem Zimmer.", "Ich hab Streit mit ALLEN. Stell das Essen vor die Tür."], "regie": "Hinter der Tür läuft sehr traurige Musik. Das Handy liegt draußen im Flur."}},
+   szene:"Seit drei Tagen kommt dein Kind nur noch zum Zähneputzen aus dem Zimmer. Auf der Tür klebt ein Zettel: „BETRETEN VERBOTEN. AUCH FÜR DICH.“ Darunter, kleiner: „Vor allem für dich.“",
    kind:["Ich komm nie wieder aus meinem Zimmer.","Nie. Wieder. Stell das Essen vor die Tür."], regie:"Hinter der Tür läuft sehr traurige Musik.",
    wahl:[
     {art:"n", titel:"setzt dich mit Kakao vor die Tür", sagt:"Ich bin hier draußen. Einfach so.", reaktion:"Nach einer Stunde geht die Tür einen Spalt auf. Eine Hand nimmt den Kakao. Dann bleibt die Tür offen.", karte:"Du warst da, ohne zu drängen. Manchmal ist die Tür zu, aber das Herz lauscht."},
     {art:"h", titel:"bestehst aufs Abendessen am Tisch", sagt:"Abendessen ist um sieben. Am Tisch. Auch für Weltschmerz.", reaktion:"Es kommt. Mit Kapuze, schweigend. Es nimmt sich zweimal Nachschlag.", karte:"Du hast den Alltag festgehalten. Feste Abläufe tragen durch stürmische Zeiten."},
     {art:"f", titel:"stellst das Essen hin und wartest", sagt:"Okay. Lasagne steht vor der Tür.", reaktion:"E:Der Teller kommt leer zurück. Darauf ein Zettel:|K:Danke. Nicht reinkommen. ❤️", karte:"Du hast ihm seinen Rückzug gelassen. Wer gehen darf, kommt leichter zurück."}],
    egal:{sagt:"Gut, dann hab ich mehr Lasagne.", kind:"Endlich Ruhe. … Drei Tage. Niemand hat geklopft. Krass entspannt hier."} },
- { alter:15, emo:"💾", szene:"Der Computer zeigt einen schwarzen Bildschirm mit blinkendem Strich. Daneben steht dein Kind, sehr blass, und hält einen USB-Stick hoch wie einen Talisman.",
+ { alter:15, emo:"💾", typ:{"orchidee": {"kind": ["Ich hab aus Versehen die Festplatte formatiert. Es tut mir so leid.", "Deine Steuer war da drauf, oder?"], "regie": "Seine Augen sind schon ganz rot."}, "eiche": {"kind": ["Ich hab die Festplatte formatiert. Aus Versehen. Ich hab schon drei Stunden versucht, es selbst zu reparieren.", "Deine Steuer war da drauf."], "regie": "Es steht sehr gerade da und wartet ab."}, "wildrose": {"kind": ["Ich hab aus Versehen die Festplatte formatiert. Aber der Computer hat auch nicht richtig gewarnt!", "Deine Steuer war da drauf, oder?"], "regie": "Es reckt das Kinn vor. Der USB-Stick zittert trotzdem."}, "sonnenblume": {"kind": ["Ich hab aus Versehen die Festplatte formatiert. Ich hab schon die halbe Klasse gefragt, keiner weiß was.", "Deine Steuer war da drauf, oder?"], "regie": "Es lächelt sehr, sehr vorsichtig. Das Handy brummt: Tipps von Freunden."}},
+   szene:"Der Computer zeigt einen schwarzen Bildschirm mit blinkendem Strich. Daneben steht dein Kind, sehr blass, und hält einen USB-Stick hoch wie einen Talisman.",
    kind:["Ich hab aus Versehen die Festplatte formatiert.","Deine Steuer war da drauf, oder?"], regie:"Es lächelt sehr, sehr vorsichtig.",
    wahl:[
     {art:"n", titel:"umarmst es, bevor du schreist", sagt:"Erst die Umarmung. Dann der Nervenzusammenbruch.", reaktion:"K:Du bist nicht sauer?|M:Doch. Aber ich hab dich trotzdem lieb.|E:Es muss sich kurz setzen.", karte:"Du hast gezeigt: Kein Fehler ist größer als meine Liebe zu dir. Das vergisst es nie."},
     {art:"h", titel:"rettest mit ihm, was zu retten ist", sagt:"Wir holen die Daten zurück. Und du bist ab jetzt für die Sicherungskopien zuständig.", reaktion:"Bis tief in die Nacht sitzt ihr vor dem Rechner. Um 2:04 Uhr erscheint die Steuer. Ihr jubelt wie beim Fußball.", karte:"Du hast aus einem Unglück eine Aufgabe gemacht. Verantwortung kann man lernen."},
     {art:"f", titel:"lässt es eine Datenrettung organisieren", sagt:"Du hast drei Tage. Viel Glück.", reaktion:"E:Es schaut 14 Erklärvideos und ruft zwei Computerläden an. Am dritten Tag:|K:Hab's!|E:Es erklärt dir eine Stunde lang, wie.", karte:"Du hast ihm zugetraut, das Problem selbst zu lösen. Davon erzählt es noch in 20 Jahren."}],
    egal:{sagt:"Ach, die Steuer. Wird schon.", kind:"Puh, Glück gehabt! … Ob das Finanzamt das auch so locker sieht?"} },
- { alter:16, emo:"🪩", szene:"Samstag, 20 Uhr. Dein Kind steht im Flur, frisch geduscht, viel zu viel Parfum. Die Jacke ist schon an, der Blick ist ganz unschuldig.",
+ { alter:16, emo:"🪩", typ:{"loewenzahn": {"regie": "Es fragt so beiläufig, als ginge es um Brötchen."}, "orchidee": {"kind": ["Darf ich bis 1 Uhr auf eine Party? Ich war noch nie auf einer.", "Bei Leuten, die ich im Internet kennengelernt hab. Die sind voll nett zu mir."], "regie": "Es schaut dich an, voller Hoffnung und ein bisschen Angst."}, "eiche": {"kind": ["Darf ich bis 1 Uhr auf eine Party?", "Bei Leuten aus dem Internet. Ich kenn sie seit einem Jahr. Ich hab sie mir genau angeschaut."], "regie": "Man merkt: Diese Frage hat es sich sehr lange überlegt."}, "wildrose": {"kind": ["Ich geh bis 1 Uhr auf eine Party.", "Bei Leuten, die ich im Internet kennengelernt hab. Und eigentlich frag ich gar nicht."], "regie": "Die Hand liegt schon auf der Türklinke. Fest."}},
+   szene:"Samstag, 20 Uhr. Dein Kind steht im Flur, frisch geduscht, viel zu viel Parfum. Die Jacke ist schon an, der Blick ist ganz unschuldig.",
    kind:["Darf ich bis 1 Uhr auf eine Party?","Bei Leuten, die ich im Internet kennengelernt hab. Voll nett."], regie:"Die Hand liegt schon auf der Türklinke.",
    wahl:[
     {art:"n", titel:"sagst Ja und holst es um 1 Uhr ab", sagt:"Ja. Und um eins steh ich vor der Tür. Ohne Hupen.", reaktion:"Um 1:02 Uhr steigt es ins Auto, müde und glücklich. Auf der Heimfahrt erzählt es mehr als im ganzen letzten Monat.", karte:"Du hast Ja gesagt und bist trotzdem da. So lernt es: Ich darf die Welt entdecken, und zu Hause wartet ein sicherer Hafen."},
     {art:"h", titel:"sagst: „Bis 23 Uhr, Adresse vorher.“", sagt:"Bis elf. Und ich will die Adresse.", reaktion:"K:Das ist so unfair!|E:Um 22:58 Uhr steht es trotzdem vor der Tür. Ganz knapp, aber pünktlich.", karte:"Du hast eine Grenze gesetzt, weil dir sein Schutz wichtig ist. Auch ein Nein kann heißen: Du bist mir unendlich wertvoll."},
     {art:"f", titel:"lässt es selbst entscheiden", sagt:"Entscheide du. Handy bleibt an.", reaktion:"E:Um 23:30 Uhr kommt eine Nachricht.|K:Ist langweilig hier. Holst du mich?", karte:"Du hast ihm etwas zugetraut. Vertrauen, das man geschenkt bekommt, möchte man nicht enttäuschen."}],
    egal:{sagt:"Mach doch, was du willst. Ist mir egal.", kind:"Echt jetzt? Krass, danke! … Die anderen müssen alle um zwölf heim. Komisch, dass du nicht mal wissen willst, wo ich bin."} },
- { alter:17, emo:"💔", szene:"Drei Monate lang war das Handy heiß vom Schreiben. Seit gestern liegt es mit dem Display nach unten auf dem Tisch. Und das Kind isst keine Nudeln mehr. Es isst IMMER Nudeln.",
+ { alter:17, emo:"💔", typ:{"loewenzahn": {"kind": ["Ich hatte drei Monate lang eine Freundin.", "Seit gestern nicht mehr. Passt schon."], "regie": "Es lächelt. Aber es klingt nicht so."}, "orchidee": {"regie": "Es versucht zu lächeln. Es klappt nicht."}, "wildrose": {"kind": ["Ich hatte drei Monate lang eine Freundin.", "Seit gestern nicht mehr. Und ich will NICHT darüber reden!"], "regie": "Die Zimmertür knallt. Dann geht sie wieder einen Spalt auf."}, "sonnenblume": {"kind": ["Ich hatte drei Monate lang eine Freundin.", "Seit gestern nicht mehr. Und alle wissen es schon."], "regie": "Das Handy, sonst immer in der Hand, bleibt umgedreht liegen."}},
+   szene:"Drei Monate lang war das Handy heiß vom Schreiben. Seit gestern liegt es mit dem Display nach unten auf dem Tisch. Und das Kind isst keine Nudeln mehr. Es isst IMMER Nudeln.",
    kind:["Ich hatte drei Monate lang eine Freundin.","Seit gestern nicht mehr."], regie:"Das sagt es sehr schnell und sehr leise.",
    wahl:[
     {art:"n", titel:"tröstest und kochst das Lieblingsessen", sagt:"Komm her. Ich mach Nudeln. Mit extra Käse.", reaktion:"Es isst drei Teller und weint beim zweiten ein bisschen. Danach geht es ihm besser.", karte:"Du hast seinen Schmerz ernst genommen, auch den ersten. Liebeskummer heilt schneller mit Nudeln."},
     {art:"h", titel:"planst einen Ablenkungs-Ausflug", sagt:"Samstag fahren wir ans Meer. Keine Widerrede.", reaktion:"E:Am Meer ist es eiskalt. Ihr esst Fischbrötchen im Regen. Auf der Rückfahrt sagt es:|K:Danke, Mama.", karte:"Du hast ihm einen Plan gegeben, als alles wackelte. Halt kann auch ein Ausflug sein."},
     {art:"f", titel:"bist da, ohne zu fragen", sagt:"Ich frag nicht. Aber ich bin da.", reaktion:"Drei Tage später, beim Zähneputzen, erzählt es plötzlich alles. Mit Zahnpasta im Mund.", karte:"Du hast ihm seinen Kummer gelassen und die Tür offen. Das ist feinfühlige Liebe."}],
    egal:{sagt:"Gibt ja noch andere.", kind:"Stimmt, gibt ja noch andere. … Hätte trotzdem gern drüber geredet. Mit irgendwem."} },
- { alter:18, emo:"🚗", szene:"23:40 Uhr. Das Telefon klingelt. Im Hintergrund hörst du ein Martinshorn und jemanden, der „Na, das wird teuer“ sagt. Dann die Stimme deines Kindes, viel zu fröhlich.",
-   kind:["Mama, ich hab das Auto kaputtgefahren.","Mir geht's gut! Dem Laternenmast nicht so."], regie:"Im Hintergrund knistert ein Polizeifunk.",
+ { alter:18, emo:"🚗", typ:{"orchidee": {"kind": ["Mama … ich hab das Auto kaputtgefahren.", "Mir geht's gut. Glaub ich. Kannst du kommen?"], "regie": "Seine Stimme zittert. Im Hintergrund knistert ein Polizeifunk."}, "eiche": {"kind": ["Mama. Ich hab das Auto kaputtgefahren.", "Mir geht's gut. Der Laternenmast hat verloren. Die Polizei ist schon da."], "regie": "Es klingt sehr sachlich. Viel zu sachlich."}, "wildrose": {"kind": ["Mama, ich hab das Auto kaputtgefahren. Aber die Laterne stand echt blöd!", "Mir geht's gut!"], "regie": "Im Hintergrund diskutiert es schon mit jemandem in Uniform."}, "sonnenblume": {"kind": ["Mama, ich hab das Auto kaputtgefahren.", "Mir geht's gut! Meinen Freunden auch, allen vieren!"], "regie": "Im Hintergrund reden alle durcheinander. Dazwischen knistert ein Polizeifunk."}},
+   szene:"23:40 Uhr. Das Telefon klingelt. Im Hintergrund hörst du ein Martinshorn und jemanden, der „Na, das wird teuer“ sagt. Dann die Stimme deines Kindes.",
+   kind:["Mama, ich hab das Auto kaputtgefahren.","Mir geht's gut! Dem Laternenmast nicht so."], regie:"Es klingt viel zu fröhlich. Im Hintergrund knistert ein Polizeifunk.",
    wahl:[
     {art:"n", titel:"rennst los und drückst es ganz fest", sagt:"Hauptsache, dir ist nichts passiert.", reaktion:"Erst als du da bist, fängt es an zu zittern. Es lässt dich lange nicht los.", karte:"Du hast gezeigt, was wirklich zählt. Ein Auto kann man ersetzen, dieses Kind nicht."},
     {art:"h", titel:"vereinbarst Werkstatt-Anteil und Extra-Fahrstunden", sagt:"Du zahlst ein Drittel. Und du nimmst zwei Fahrstunden.", reaktion:"Es jobbt drei Monate im Supermarkt. Seitdem fährt es wie ein Fahrlehrer, mit beiden Händen am Lenkrad.", karte:"Du hast Folgen klargemacht, ohne zu verletzen. So wird man erwachsen."},
     {art:"f", titel:"lässt es mit der Versicherung telefonieren", sagt:"Hier ist die Nummer der Versicherung. Du schaffst das.", reaktion:"E:45 Minuten Warteschleife. Danach sagt es:|K:Ich wusste nicht, dass Erwachsensein SO ist.", karte:"Du hast ihm zugetraut, die Sache selbst zu regeln. Mit 18 ist das ein Ritterschlag."}],
    egal:{sagt:"War eh alt, das Auto.", kind:"Cool, dann kauf ich mir ein neues! Von deinem Geld. … Du hast gar nicht gefragt, ob ich verletzt bin."} },
- { alter:19, emo:"🦙", szene:"Beim Sonntagsessen legt dein Kind feierlich einen Prospekt auf den Tisch: „Alpakas für Einsteiger“. Daneben einen Laptop mit einem Spiel, das du nicht verstehst.",
+ { alter:19, emo:"🦙", typ:{"orchidee": {"kind": ["Ich brech das Studium ab. Ich war da so unglücklich.", "Ich will was mit Tieren machen. Alpakas vielleicht. Oder Profi-Gamer."], "regie": "Es schaut dich an, als hinge alles von deiner Antwort ab."}, "eiche": {"kind": ["Ich brech das Studium ab. Ich hab ein halbes Jahr darüber nachgedacht.", "Alpaka-Züchter. Oder Profi-Gamer. Ich hab Tabellen gemacht."], "regie": "Es meint das völlig ernst. Und es hat Unterlagen dabei."}, "wildrose": {"kind": ["Ich brech das Studium ab. Ist entschieden.", "Ich werde Profi-Gamer. Oder Alpaka-Züchter. Und das redet mir keiner aus."], "regie": "Es sitzt sehr aufrecht, bereit für die Schlacht."}, "sonnenblume": {"kind": ["Ich brech das Studium ab!", "Ich werde Profi-Gamer. Oder Alpaka-Züchter. Zusammen mit meinem Mitbewohner!"], "regie": "Es strahlt, als hätte es im Lotto gewonnen."}},
+   szene:"Beim Sonntagsessen legt dein Kind feierlich einen Prospekt auf den Tisch: „Alpakas für Einsteiger“. Daneben einen Laptop mit einem Spiel, das du nicht verstehst.",
    kind:["Ich brech das Studium ab.","Ich werde Profi-Gamer. Oder Alpaka-Züchter. Mal sehen."], regie:"Es meint das völlig ernst.",
    wahl:[
     {art:"n", titel:"hörst zu und fragst nach dem Traum", sagt:"Erzähl mal. Was reizt dich an Alpakas?", reaktion:"E:Es redet zwei Stunden, über Wolle, Teamgeist und Freiheit. Am Ende sagt es:|K:Vielleicht studier ich Tiermedizin.", karte:"Du hast zugehört, bevor du gewertet hast. Träume brauchen jemanden, der sie ernst nimmt."},
     {art:"h", titel:"bittest um einen Plan B, schriftlich", sagt:"Okay. Aber einen Plan B auf einer DIN-A4-Seite.", reaktion:"Am nächsten Tag liegt ein Plan auf dem Tisch. Mit Tabelle. Und einem Alpaka als Logo.", karte:"Du hast Sorge in Struktur verwandelt. Das gibt Sicherheit, ohne den Traum zu verbieten."},
     {art:"f", titel:"unterstützt das Experiment für ein Jahr", sagt:"Ein Jahr. Probier's aus. Ich bin dein erster Fan.", reaktion:"Ein Jahr später hat es 300 Follower, ein geliehenes Alpaka und einen Plan.", karte:"Du hast losgelassen. Wer seinen eigenen Weg gehen darf, findet ihn auch."}],
    egal:{sagt:"Hauptsache, du rufst nicht wegen Geld an.", kind:"Endlich keine Diskussion! … Ehrlich gesagt hätte ich mir ein bisschen Widerspruch gewünscht."} },
- { alter:20, emo:"✈️", ohneGeste:true, szene:"Mitten in der Nacht steht ein riesiger Rucksack im Flur. Daneben ein Berg Wäsche, so hoch wie der Rucksack. Auf dem Küchentisch liegt ein Flugticket. Ziel: Sydney.",
+ { alter:20, emo:"✈️", ohneGeste:true, typ:{"orchidee": {"kind": ["Ich zieh aus. Nach Australien. Ich hab mich nicht getraut, es früher zu sagen.", "Flug ist morgen. Kannst du noch meine Wäsche machen?"], "regie": "Es umarmt dich, bevor du etwas sagen kannst."}, "eiche": {"kind": ["Ich zieh aus. Nach Australien. Hab ich seit zwei Jahren geplant.", "Flug ist morgen. Kannst du noch meine Wäsche machen?"], "regie": "Neben dem Ticket liegt ein Ordner mit allen Unterlagen. Fast allen."}, "wildrose": {"kind": ["Ich zieh aus. Nach Australien. Und versuch nicht, mich aufzuhalten.", "Flug ist morgen. … Kannst du noch meine Wäsche machen?"], "regie": "Der Rucksack ist leer. Der Wäscheberg nicht. Der Trotz auch nicht."}, "sonnenblume": {"kind": ["Ich zieh aus. Nach Australien. Mit drei Freunden!", "Flug ist morgen. Kannst du noch meine Wäsche machen?"], "regie": "Das Handy klingelt ununterbrochen. Lauter Abschiedspartys."}},
+   szene:"Mitten in der Nacht steht ein riesiger Rucksack im Flur. Daneben ein Berg Wäsche, so hoch wie der Rucksack. Auf dem Küchentisch liegt ein Flugticket. Ziel: Sydney.",
    kind:["Ich zieh aus. Nach Australien.","Flug ist morgen. Kannst du noch meine Wäsche machen?"], regie:"Der Rucksack ist leer. Der Wäscheberg nicht.",
    wahl:[
     {art:"n", titel:"machst die Wäsche und packst ein Fresspaket", sagt:"Wäsche, Kekse und ein Brief für den Flug.", reaktion:"E:Über dem Meer liest es den Brief. Eine Nachricht kommt aus 10.000 Metern Höhe:|K:Ich hab dich lieb. Die Kekse sind schon alle.", karte:"Du hast es mit Liebe verabschiedet. Ein Brief im Rucksack reist um die halbe Welt mit."},
     {art:"h", titel:"gehst die Checkliste durch", sagt:"Pass, Versicherung, Visum. Und dann die Wäsche.", reaktion:"E:Beim Visum stellt sich heraus: Das fehlt noch. Um 3 Uhr nachts ist es beantragt.|K:Ohne dich wär ich am Flughafen gestrandet.", karte:"Du hast es gut vorbereitet losgeschickt. Auch das ist Liebe: an das Langweilige denken."},
     {art:"f", titel:"winkst am Flughafen", sagt:"Flieg. Ich winke, bis du weg bist.", reaktion:"Hinter der Sicherheitskontrolle dreht es sich noch dreimal um. Beim dritten Mal winkt es mit beiden Armen.", karte:"Du hast losgelassen, obwohl es wehtut. Auch das ist Liebe, vielleicht die schwerste."}],
    egal:{sagt:"Mach's gut. Und die Wäsche machst du selbst.", kind:"Okay! … Am Flughafen haben alle anderen geweint. Ich hab ein Selfie mit mir selbst gemacht."} },
- { alter:21, emo:"📞", ohneGeste:true, szene:"Es ist drei Uhr morgens in Australien, als das Telefon klingelt. Dein Kind ist kaum zu verstehen vor Aufregung. Im Hintergrund kichert jemand, den du nicht kennst.",
-   kind:["Wir heiraten!","Also, vielleicht. Wir kennen uns seit Dienstag. Was meinst du?"], regie:"Am anderen Ende der Welt wartet es auf deine Antwort.",
+ { alter:21, emo:"📞", ohneGeste:true, typ:{"loewenzahn": {"kind": ["Wir heiraten! Nächste Woche, am Strand.", "Also, vielleicht. Wir kennen uns seit Dienstag. Was meinst du?"], "regie": "Es klingt, als ginge es um ein Picknick."}, "orchidee": {"kind": ["Wir heiraten!", "Also, vielleicht. Wir kennen uns seit Dienstag. Findest du das verrückt?"], "regie": "Es hält den Atem an. Am anderen Ende der Welt wartet es auf deine Antwort."}, "eiche": {"kind": ["Wir heiraten.", "Wir kennen uns seit Dienstag. Aber ich bin mir sicher. Was meinst du?"], "regie": "Für seine Verhältnisse ist das ein Gefühlsausbruch."}, "wildrose": {"kind": ["Wir heiraten! Und das ist keine Frage.", "Also … vielleicht. Wir kennen uns seit Dienstag. Was meinst du?"], "regie": "Erst trotzig, dann ganz leise. Am anderen Ende der Welt wartet es auf deine Antwort."}},
+   szene:"Es ist drei Uhr morgens in Australien, als das Telefon klingelt. Im Hintergrund kichert jemand, den du nicht kennst.",
+   kind:["Wir heiraten!","Also, vielleicht. Wir kennen uns seit Dienstag. Was meinst du?"], regie:"Es ist kaum zu verstehen vor Aufregung. Am anderen Ende der Welt wartet es auf deine Antwort.",
    wahl:[
     {art:"n", titel:"freust dich mit", sagt:"Ich freu mich, dass du so glücklich bist!", reaktion:"K:Ich wusste, dass du dich freust.|E:Dann, leiser:|K:Wir warten vielleicht noch ein bisschen.", karte:"Du hast sein Glück geteilt. Es ruft dich an, weil du sein sicherer Ort bist, auch mit 21."},
     {art:"h", titel:"sagst ehrlich, was du denkst", sagt:"Lernt euch erst kennen. Ich bin trotzdem für dich da.", reaktion:"E:Es ist kurz still. Dann:|K:Du hast ja recht. Aber du lernst sie bald kennen, okay?", karte:"Du hast ehrlich gesagt, was du denkst, auf Augenhöhe. Das ist Respekt."},
@@ -309,7 +323,7 @@ function neuesSpiel(schatten){
   // Startwerte: typisch für den Typ, mit etwas Zufall (±3), immer im linken Fünftel
   const um = v => Math.max(4, Math.min(20, v + zufall(-3,3)));
   S = { schatten, typ, runde:0, n:um(st.n), h:um(st.h), f:um(st.f), alt:null,
-        egal:0, wahlIndex:null, verlauf:[] };
+        egal:0, schaden:0, wahlIndex:null, verlauf:[] };
 }
 
 // ---------- HILFEN ----------
@@ -346,7 +360,10 @@ function leistenStarten(){
 function punkte(){
   return '<div class="punkte">'+JAHRE.map((_,i)=>`<span class="${i<=S.runde?'an':''}"></span>`).join("")+'</div>';
 }
-function welk(){ return S.egal>=3; }
+// Welk ab 3 Schadenspunkten. Jedes „egal“ gibt einen Punkt, jede liebevolle Antwort heilt einen.
+// So kann sich die Pflanze wieder erholen. Das traurige Ende kommt trotzdem nach 5× „egal“ insgesamt.
+// Mit Puffer: welk ab 3 Punkten, wieder gesund erst bei 1 Punkt. Erholen dauert also zwei gute Jahre.
+function welk(){ if (S.schaden>=3) S.istWelk=true; else if (S.schaden<=1) S.istWelk=false; return !!S.istWelk; }
 
 // ---------- DIE PFLANZE (wird aus dem Zustand gezeichnet) ----------
 function pflanze(groesse){
@@ -490,12 +507,15 @@ function kopf(){
   return `<div class="zeile"><span style="font-size:26px;font-weight:800">${t("{n} Jahre",{n:JAHRE[S.runde].alter})}</span><span class="klein">${S.schatten?t("Schattenmodus")+' · ':''}${t("Runde {r} von 12",{r:S.runde+1})}</span></div>${punkte()}`;
 }
 
+// Dieselbe Situation, aber jeder Typ erlebt sie auf seine Art: J.typ[typ] überschreibt szene/kind/regie
+function szeneFuer(J){ return Object.assign({szene:J.szene, kind:J.kind, regie:J.regie}, (J.typ||{})[S.typ]||{}); }
+
 function situation(){
-  const J = JAHRE[S.runde];
+  const J = szeneFuer(JAHRE[S.runde]);
   dunkel();
   zeige(`${kopf()}
   ${eiMitPflanze(true)}
-  <p class="szene"><span style="font-style:normal;font-size:22px">${J.emo}</span> ${t(J.szene)}</p>
+  <p class="szene"><span style="font-style:normal;font-size:22px">${JAHRE[S.runde].emo}</span> ${t(J.szene)}</p>
   ${J.kind.map(k=>`<div class="blase kind">${t(k)}</div>`).join("")}
   ${chat(J.regie)}
   <div class="platz"></div>
@@ -505,6 +525,7 @@ function situation(){
 
 function wahl(){
   const J = JAHRE[S.runde];
+  const Z = szeneFuer(J);
   const optionen = J.wahl.map((w,i)=>`<button class="wahl" data-i="${i}">${SYMBOL[w.art]}<span><b>${t(w.titel)}</b><small>${q(t(w.sagt))}</small></span></button>`).join("");
   const egal = S.schatten ? `<button class="wahl egal" data-i="egal">${SYMBOL.egal}<span><b>${q(t(J.egal.sagt))}</b><small>${t("Ist mir egal")}</small></span></button>` : "";
   zeige(`${kopf()}
@@ -515,8 +536,8 @@ function wahl(){
     </div>
     ${knoepfe(true)}
   </div>
-  <div class="blase kind">${t(J.kind[J.kind.length-1])}</div>
-  <p style="font-weight:700">${t("Du …")}</p>
+  <div class="blase kind">${t(Z.kind[Z.kind.length-1])}</div>
+  <p style="font-weight:700;align-self:flex-end">${t("Du …")}</p>
   ${optionen}${egal}
   <div class="platz"></div>
   <p class="klein mitte">${S.schatten?t('Drei Antworten sind Liebe. Die vierte ist bequem.'):t('Keine Antwort ist falsch. Jede lässt die Pflanze anders wachsen.')}</p>`);
@@ -543,12 +564,13 @@ function waehle(i){
   const J = JAHRE[S.runde], T = TYPEN[S.typ];
   S.alt = {n:S.n, h:S.h, f:S.f};
   if (i === "egal"){
-    S.egal++;
+    S.egal++; S.schaden++;
     ["n","h","f"].forEach(k=>S[k]=Math.max(3,S[k]-zufall(6,10)));
     S.wahlIndex = "egal";
     S.verlauf.push({alter:J.alter, emo:J.emo, egal:true, titel:J.egal.sagt});
   } else {
     const w = J.wahl[+i]; S.wahlIndex = +i;
+    S.warWelk = welk(); if (S.schaden>0) S.schaden--;
     ["n","h","f"].forEach(k=>{
       // Gewählte Leiste wächst kräftig (12–20, je nach Typ etwas mehr oder weniger),
       // die anderen schwanken leicht (−1 bis +3). Im Schnitt landet man mit 21 bei etwa 80 %.
@@ -572,6 +594,8 @@ function reaktion(){
     const passt = T.wirkung[w.art] === Math.max(...Object.values(T.wirkung));
     geste = J.ohneGeste ? "" : (passt ? T.gut : T.sonst)[S.runde % 3];
     regie = {n:"Die Erde ist feucht und dunkel. Ein neues Blatt.", h:"Der Stiel steht gerader als gestern.", f:"Ein neuer Trieb wächst in eine eigene Richtung."}[w.art];
+    if (S.warWelk && !welk()) regie = "Die Blätter richten sich langsam wieder auf. Die Pflanze erholt sich.";
+    else if (S.warWelk) regie = "Ein Blatt wird wieder grün. Es dauert, aber es wird.";
   }
   dunkel();
   zeige(`${kopf()}
@@ -601,7 +625,9 @@ function staerkste(){
 function finale(){
   hell();
   const T = TYPEN[S.typ];
-  const welkNote = S.egal>0 ? `<p class="klein mitte">${t('Ein paar Blätter sind braun geblieben. {n}× war es dir egal. Die Pflanze hat trotzdem geblüht. Pflanzen sind so.',{n:S.egal})}</p>` : "";
+  const welkNote = S.egal===0 ? "" : S.schaden>0
+    ? `<p class="klein mitte">${t('Ein paar Blätter sind braun geblieben. {n}× war es dir egal. Die Pflanze hat trotzdem geblüht. Pflanzen sind so.',{n:S.egal})}</p>`
+    : `<p class="klein mitte">${t('{n}× war es dir egal. Die Pflanze hat sich wieder erholt. Pflanzen sind so.',{n:S.egal})}</p>`;
   zeige(`
   <p class="klein mitte" style="letter-spacing:2px;text-transform:uppercase;color:#8A6A10;font-weight:800">${t('21 Jahre · Die Knospe öffnet sich')}</p>
   <div style="background:radial-gradient(circle at 50% 40%,#fff 0%,#FFE8A8 45%,#F7C3D9 100%);border-radius:28px;display:flex;justify-content:center;padding:6px">${bluete()}</div>

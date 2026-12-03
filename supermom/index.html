@@ -101,6 +101,12 @@ body.schatten .wahl.egal{background:#F1EEFB;border:2px solid #D7263D;color:#2A24
 .versteckt{visibility:hidden}
 #app>*{animation:rein .35s ease-out both}
 .bild{width:100%;border-radius:18px;display:block}
+.flagge{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:max(10px,calc(50% - 205px));z-index:20;display:flex;gap:6px;align-items:center;background:#fff;border:2px solid #2A2440;border-radius:12px;padding:5px 7px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.flagge button{background:none;border:0;padding:0;display:flex;cursor:pointer;border-radius:3px}
+.flagge svg{display:block;width:30px;height:20px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.flagge .aktiv svg{box-shadow:0 0 0 2px #C2384A}
+#app{padding-top:calc(52px + env(safe-area-inset-top,0px)) !important}
+.ue-tipp{position:fixed;z-index:30;max-width:300px;background:#2A2440;color:#fff;font-size:15px;line-height:1.35;padding:8px 11px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none}
 .ue{text-decoration:underline dotted rgba(0,0,0,.25);text-underline-offset:3px;cursor:help}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Bangers&family=VT323&display=swap" rel="stylesheet">
@@ -274,8 +280,44 @@ function q(s){ return SPRACHE==="de" ? `„${s}“` : `“${s}”`; }
 function setzeSprache(l){
   SPRACHE = l; try{ localStorage.setItem("supermom-sprache", l); }catch(e){}
   document.documentElement.lang = l==="zh" ? "zh-Hans" : l;
-  start();
+  flaggen();
+  // Aktuellen Bildschirm in der neuen Sprache neu zeichnen (das Spiel läuft weiter)
+  if (AKTUELL) AKTUELL(); else start();
 }
+
+// ---------- FLAGGEN oben rechts: Sprache jederzeit wechseln ----------
+// Kleine selbst gezeichnete Flaggen (Flaggen-Emojis zeigt Windows nur als Buchstaben)
+const FLAGGE = {
+  de:'<svg viewBox="0 0 30 20"><rect width="30" height="7" fill="#000"/><rect y="6.6" width="30" height="7" fill="#DD0000"/><rect y="13.3" width="30" height="6.7" fill="#FFCE00"/></svg>',
+  en:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4"/></svg>',
+  tr:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#E30A17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.3" cy="10" r="4" fill="#E30A17"/><path d="M17.2 10l3.9-1.3-2.4 3.3V8l2.4 3.3z" fill="#fff"/></svg>',
+  zh:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#EE1C25"/><path d="M5 2.2l1.2 3.6H10L6.9 8l1.2 3.6L5 9.4l-3.1 2.2L3.1 8 0 5.8h3.8z" fill="#FFFF00"/><g fill="#FFFF00"><circle cx="10" cy="2" r=".9"/><circle cx="12" cy="4" r=".9"/><circle cx="12" cy="7" r=".9"/><circle cx="10" cy="9" r=".9"/></g></svg>'
+};
+const SPRACHNAME = {de:"Deutsch", en:"English", tr:"Türkçe", zh:"中文"};
+function flaggen(){
+  let el = document.getElementById("flaggen");
+  if (!el){ el = document.createElement("nav"); el.id = "flaggen"; el.className = "flagge"; document.body.appendChild(el); }
+  el.innerHTML = ["de","en","tr","zh"].filter(l=>l==="de"||Object.keys(UEB[l]||{}).length)
+    .map(l=>`<button class="${l===SPRACHE?'aktiv':''}" data-l="${l}" title="${SPRACHNAME[l]}" aria-label="${SPRACHNAME[l]}">${FLAGGE[l]}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{ if (b.dataset.l!==SPRACHE){ ton("klick"); setzeSprache(b.dataset.l); } });
+}
+
+// ---------- CHINESISCH: deutsches Original auch per Antippen (Handy, Touchpad) ----------
+let tippTimer;
+document.addEventListener("click", e=>{
+  const ue = e.target.closest && e.target.closest(".ue");
+  document.querySelectorAll(".ue-tipp").forEach(x=>x.remove()); clearTimeout(tippTimer);
+  if (!ue || !ue.title) return;
+  const tip = document.createElement("div"); tip.className = "ue-tipp"; tip.textContent = ue.title;
+  document.body.appendChild(tip);
+  const r = ue.getBoundingClientRect(), w = Math.min(300, innerWidth-20);
+  tip.style.maxWidth = w+"px";
+  const x = Math.max(10, Math.min(innerWidth - tip.offsetWidth - 10, r.left));
+  const y = r.top > tip.offsetHeight + 12 ? r.top - tip.offsetHeight - 6 : r.bottom + 6;
+  tip.style.left = x+"px"; tip.style.top = y+"px";
+  tippTimer = setTimeout(()=>tip.remove(), 3500);
+});
+addEventListener("scroll", ()=>document.querySelectorAll(".ue-tipp").forEach(x=>x.remove()), {passive:true});
 
 // ---------- CHAT: wer spricht? ----------
 // Texte können aus Teilen bestehen, getrennt mit |. Präfix K: = Kind (links, weiße Blase),
@@ -434,7 +476,7 @@ function start(){
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
     ${[["de","Deutsch"],["en","English"],["tr","Türkçe"],["zh","中文"]].map(([l,n])=>`<button class="karte sprache" data-l="${l}" ${l==="zh"?'lang="zh-Hans"':''} ${l!=="de"&&!Object.keys(UEB[l]||{}).length?'disabled':''} style="padding:10px 4px;font-weight:700;${l===SPRACHE?'background:#2A2440;color:#fff':''}${l!=="de"&&!Object.keys(UEB[l]||{}).length?';opacity:.5':''}">${n}</button>`).join("")}
   </div>
-  ${SPRACHE==="zh"?'<p class="klein mitte">把鼠标移到文字上，可以看到德语原文。<br>Mit der Maus über den Text fahren zeigt das deutsche Original.</p>':''}
+  ${SPRACHE==="zh"?'<p class="klein mitte">点一下文字，或把鼠标移到文字上，就能看到德语原文。<br>Antippen oder mit der Maus darüberfahren zeigt das deutsche Original.</p>':''}
   <div class="platz"></div>
   <button class="knopf" id="los">${t("Samen pflanzen")}</button>`);
   app.querySelectorAll(".sprache").forEach(b=>b.onclick=()=>setzeSprache(b.dataset.l));
@@ -708,7 +750,16 @@ function gruss(){
   klick("nochmal", ()=>{ document.body.style.background=""; modus(); });
 }
 
+// Merkt sich den aktuellen Bildschirm, damit ein Sprachwechsel ihn neu zeichnen kann
+let AKTUELL = null;
+["start","modus","situation","wahl","reaktion","finale","kulturen","auswertung","trauerEnde","gruss"].forEach(n=>{
+  const f = window[n];
+  window[n] = function(...a){ AKTUELL = ()=>f(...a); return f(...a); };
+});
+window.lotterie = (f=>function(...a){ AKTUELL = ()=>{}; return f(...a); })(window.lotterie);   // Lotterie läuft weiter, keine Neuzeichnung
+
 document.documentElement.lang = SPRACHE==="zh" ? "zh-Hans" : SPRACHE;
+flaggen();
 start();
 </script>
 </body>

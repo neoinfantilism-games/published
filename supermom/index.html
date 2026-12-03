@@ -9,14 +9,13 @@
 :root{
   --grund:#F1EEFB; --tinte:#2A2440; --grau:#5B5470; --rot:#C2384A;
   --schale:#F7A8B8; --lcd:#C7D9A5; --lcd-tinte:#2F3A1E;
-  --naehe:#3D7DD8; --halt:#7A5A2E; --frei:#D98A1E; --karte:#FBE3E6;
+  --naehe:#3D7DD8; --halt:#7A5A2E; --frei:#D98A1E;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:var(--grund);color:var(--tinte);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
-  display:flex;justify-content:center}
-#app{width:100%;max-width:430px;min-height:100%;padding:20px 18px 24px;display:flex;flex-direction:column;gap:12px}
-body.schatten{--grund:#24212F;--tinte:#F1EEFB;--grau:#B9B2D6;--karte:#3A3550}
+html,body{margin:0;min-height:100%}
+body{background:var(--grund);color:var(--tinte);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:430px;min-height:100vh;padding:20px 18px 24px;display:flex;flex-direction:column;gap:12px}
+body.schatten{--grund:#24212F;--tinte:#F1EEFB;--grau:#B9B2D6}
 h1{margin:0;font-size:44px;font-weight:800;color:var(--rot);text-align:center;line-height:1}
 h2{margin:0;font-size:24px;font-weight:800;line-height:1.2}
 p{margin:0;line-height:1.45}
@@ -29,24 +28,24 @@ button{font:inherit;cursor:pointer;border:0}
 .knopf.dunkel{background:#2A2440}
 body.schatten .knopf.dunkel{background:#F1EEFB;color:#2A2440}
 .link{background:none;color:var(--grau);text-decoration:underline;font-size:14px;padding:6px}
-.karte{background:#fff;border-radius:18px;padding:14px}
-body.schatten .karte{background:#3A3550}
+.karte{background:#fff;color:#2A2440;border-radius:18px;padding:14px}
+body.schatten .karte.dunkel-ok{background:#3A3550;color:#F1EEFB}
 /* ===== Tamagotchi-Ei ===== */
 .ei{align-self:center;width:240px;height:280px;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;background:var(--schale);
-  border:4px solid #2A2440;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-.ei.klein-ei{width:200px;height:232px}
+  border:4px solid #2A2440;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;flex-shrink:0}
+.ei.klein-ei{width:190px;height:220px}
 .lcd{width:150px;height:150px;border-radius:14px;background:var(--lcd);border:4px solid #2A2440;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.ei.klein-ei .lcd{width:128px;height:128px}
+.ei.klein-ei .lcd{width:124px;height:124px}
 .ei-knoepfe{display:flex;gap:16px}
-.ei-knoepfe span{width:24px;height:24px;border-radius:50%;background:#2A2440;display:block}
+.ei-knoepfe span{width:22px;height:22px;border-radius:50%;background:#2A2440;display:block}
 .ei-knoepfe span:nth-child(2){margin-top:8px}
 .pixel{font-family:"VT323","Courier New",monospace}
 /* ===== Comic-Blasen ===== */
-.comic{position:absolute;z-index:2;background:#fff;color:#2A2440;border:3px solid #2A2440;border-radius:14px;padding:5px 9px;
-  font-family:"Bangers","Impact",sans-serif;letter-spacing:1px;font-size:17px}
-/* ===== Sprechblasen ===== */
-.blase{max-width:84%;padding:11px 14px;font-size:16px;line-height:1.4;border-radius:18px}
-.blase.kind{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.comic{position:absolute;z-index:2;background:#fff;color:#2A2440;border:3px solid #2A2440;border-radius:14px;padding:5px 9px;font-family:"Bangers","Impact",sans-serif;letter-spacing:1px;font-size:17px}
+/* ===== Erzählung und Sprechblasen ===== */
+.szene{font-size:15px;line-height:1.5;font-style:italic;color:var(--grau);border-left:3px solid var(--rot);padding-left:10px}
+.blase{max-width:86%;padding:11px 14px;font-size:16px;line-height:1.4;border-radius:18px}
+.blase.kind{align-self:flex-start;background:#fff;color:#2A2440;border-bottom-left-radius:4px}
 .blase.mama{align-self:flex-end;background:#2A2440;color:#fff;border-bottom-right-radius:4px}
 body.schatten .blase.kind{background:#3A3550;color:#F1EEFB}
 body.schatten .blase.mama{background:#F1EEFB;color:#2A2440}
@@ -60,26 +59,37 @@ body.schatten .wahl small{color:#B9B2D6}
 .wahl.egal{background:#1A1823;border:1px solid #6F678F;color:#F1EEFB}
 .symbol{flex-shrink:0}
 /* ===== Leisten ===== */
-.leisten{display:flex;flex-direction:column;gap:6px}
+.leisten{display:flex;flex-direction:column;gap:7px}
 .leiste{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
-.leiste span:first-child{width:62px}
-.bahn{flex-grow:1;height:8px;border-radius:4px;background:#E6E1F6;overflow:hidden}
-.bahn i{display:block;height:8px;border-radius:4px;transition:width .6s}
+.leiste>span:first-child{width:62px}
+.bahn{flex-grow:1;height:9px;border-radius:5px;background:#E6E1F6;overflow:hidden}
+.bahn i{display:block;height:9px;border-radius:5px;transition:width 1.1s cubic-bezier(.3,1.3,.5,1)}
+.delta{width:34px;text-align:right;font-weight:800;opacity:0;transition:opacity .4s .6s}
+.delta.zeigen{opacity:1}
+.plus{color:#2E8B57}.minus{color:#C2384A}
 /* ===== Fortschritt ===== */
 .punkte{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
 .punkte span{height:6px;border-radius:3px;background:#D9D3EE}
 .punkte span.an{background:var(--rot)}
-/* ===== Animation ===== */
-@keyframes walze{from{transform:translateY(0)}to{transform:translateY(-260px)}}
+/* ===== Auswertung ===== */
+.raster{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini{background:#fff;color:#2A2440;border-radius:14px;padding:8px 6px;text-align:center;font-size:12px;line-height:1.25;border:2px solid transparent}
+.mini b{display:block;font-size:18px}
+.mini.aktiv{border-color:var(--rot)}
+.mini.egal{background:#3A3550;color:#B9B2D6}
+.land{display:flex;gap:8px;font-size:14px;line-height:1.4}
+.land b{flex-shrink:0;width:28px}
+/* ===== Animationen ===== */
 @keyframes wackeln{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes funkeln{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
 @keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.walze{animation:walze 1.2s linear infinite}
+@keyframes fallen{0%{transform:translateY(-120px);opacity:0}60%{transform:translateY(6px);opacity:1}80%{transform:translateY(-4px)}100%{transform:none}}
 .wackeln{animation:wackeln .6s ease-in-out infinite}
 .funkeln{animation:funkeln 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.fallen{animation:fallen 1s ease-out both}
+.versteckt{visibility:hidden}
 #app>*{animation:rein .35s ease-out both}
 .bild{width:100%;border-radius:18px;display:block}
-[data-de]{text-decoration:underline dotted;cursor:help}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Bangers&family=VT323&display=swap" rel="stylesheet">
 </head>
@@ -88,107 +98,144 @@ body.schatten .wahl small{color:#B9B2D6}
 <script>
 // =====================================================================
 // SUPERMOM – ein Tamagotchi für Eltern von Teenagern
-// Aufbau: DATEN (Typen, Jahre, Texte) → ZUSTAND → BILDSCHIRME → PFLANZE
+// Aufbau: DATEN (Typen, Jahre, Länder) → ZUSTAND → BILDSCHIRME → PFLANZE
 // =====================================================================
 
 // ---------- DATEN: die fünf Samen-Typen (Temperament) ----------
+// start:   mit welchen Leisten-Werten der Typ beginnt
 // wirkung: wie stark Nähe (n), Halt (h) und Freiraum (f) bei diesem Typ wirken
+// gut/sonst: typische Gesten, wenn die Pflege besonders gut passt / normal
 const TYPEN = {
-  loewenzahn: { name:"Ein Löwenzahn", kurz:"Löwenzahn", wirkung:{n:1,h:1,f:1.1},
+  loewenzahn: { name:"Ein Löwenzahn", kurz:"Löwenzahn", start:{n:45,h:45,f:45}, wirkung:{n:1,h:1,f:1.1},
     text:"Robust von Anfang an. Ein Löwenzahn wächst durch jeden Asphalt. Egal, was du getan hast: Er hat etwas daraus gemacht.",
-    gut:"„Passt.“ Es pfeift schon wieder.", sonst:"„Okay.“ Zwei Minuten später lacht es schon wieder." },
-  orchidee: { name:"Eine Orchidee", kurz:"Orchidee", wirkung:{n:1.5,h:1,f:0.7},
+    gut:["Es zuckt mit den Schultern und grinst.","Zwei Minuten später pfeift es schon wieder.","Es klaut sich einen Keks und ist weg."],
+    sonst:["Es zuckt mit den Schultern.","Fünf Minuten später lacht es schon wieder.","Es geht Fußball spielen, als wäre nichts gewesen."] },
+  orchidee: { name:"Eine Orchidee", kurz:"Orchidee", start:{n:55,h:40,f:30}, wirkung:{n:1.5,h:1,f:0.7},
     text:"Dein Samen war von Anfang an empfindsam. Orchideen spüren schlechte Zeiten stärker als andere, und gute auch. Mit Nähe blühen sie prächtig auf.",
-    gut:"Es lächelt zum ersten Mal seit Tagen.", sonst:"Es nickt. Aber die Unterlippe zittert ein bisschen." },
-  eiche: { name:"Eine Eiche", kurz:"Eiche", wirkung:{n:1,h:0.8,f:1.4},
+    gut:["Seine Augen werden feucht, aber es lächelt.","Es drückt sich noch einen langen Moment an dich.","Am Abend liegt ein gemaltes Herz auf deinem Kissen."],
+    sonst:["Es nickt. Die Unterlippe zittert ein bisschen.","Es zieht sich die Kapuze tief ins Gesicht.","Aus seinem Zimmer kommt sehr traurige Musik."] },
+  eiche: { name:"Eine Eiche", kurz:"Eiche", start:{n:35,h:45,f:50}, wirkung:{n:1,h:0.8,f:1.4},
     text:"Langsam, still, gründlich. Eine Eiche braucht Jahre, bis man sieht, was in ihr steckt. Dann steht sie fest, für immer.",
-    gut:"Es sagt nichts. Aber am Abend sitzt es plötzlich neben dir auf dem Sofa.", sonst:"„Hm.“ Mehr kommt heute nicht." },
-  wildrose: { name:"Eine Wildrose", kurz:"Wildrose", wirkung:{n:1,h:1.4,f:0.8},
+    gut:["Am Abend sitzt es plötzlich neben dir auf dem Sofa.","Drei Tage später sagt es: „Danke übrigens.“","Es sagt nichts. Aber es bleibt im Raum."],
+    sonst:["„Hm.“ Mehr kommt heute nicht.","Es geht zwei Stunden allein spazieren.","Es denkt sehr lange nach. Sehr, sehr lange."] },
+  wildrose: { name:"Eine Wildrose", kurz:"Wildrose", start:{n:40,h:30,f:55}, wirkung:{n:1,h:1.4,f:0.8},
     text:"Temperament, Dornen und unglaublich viel Kraft. Eine Wildrose wächst über jeden Zaun. Gut, dass jemand ihr Halt gegeben hat.",
-    gut:"„Boah. Okay. Fair.“ Die Tür knallt trotzdem, aber leiser als sonst.", sonst:"Türknall. Zehn Minuten später: „Mama? Gibt's noch Pudding?“" },
-  sonnenblume: { name:"Eine Sonnenblume", kurz:"Sonnenblume", wirkung:{n:1.1,h:0.8,f:1.3},
+    gut:["„Boah. Okay. Fair.“ Die Tür knallt, aber leiser als sonst.","Es diskutiert nur noch zehn Minuten statt einer Stunde.","Es schnaubt. Dann hilft es freiwillig beim Abwasch."],
+    sonst:["Türknall. Zehn Minuten später: „Gibt's noch Pudding?“","Es malt ein Protestplakat. Mit Rechtschreibfehlern.","Lautes Stampfen bis in den Keller."] },
+  sonnenblume: { name:"Eine Sonnenblume", kurz:"Sonnenblume", start:{n:45,h:35,f:55}, wirkung:{n:1.1,h:0.8,f:1.3},
     text:"Offen, laut, immer dem Licht nach. Eine Sonnenblume will raus zu den anderen und dreht sich doch immer wieder nach dir um.",
-    gut:"„Du bist die Beste!“ Drei Freunde wissen es schon.", sonst:"„Jaja.“ Und weg ist es, zu den anderen." }
+    gut:["Drei Freunde wissen es schon.","Es tanzt durch die Küche.","Es umarmt dich und erzählt es sofort in der Klassengruppe."],
+    sonst:["„Jaja.“ Und weg ist es, zu den anderen.","Es ruft sofort die beste Freundin an, um sich zu beschweren.","Es zieht los, lacht aber schon an der Haustür wieder."] }
 };
 
-// ---------- DATEN: zwölf Jahre, jedes mit einer (übertriebenen) Situation ----------
-// Jede Wahl hat eine Pflege-Art: n = Nähe, h = Halt, f = Freiraum
+// ---------- DATEN: zwölf Jahre ----------
+// szene: kleine erzählte Geschichte · kind: was das Kind sagt · regie: Bühnenanweisung
+// wahl: drei Antworten (art n/h/f), jede mit eigener Reaktion des Kindes und Supermom-Text
 const JAHRE = [
- { alter:10, kind:["Mama, ich hab am ersten Schultag aus Versehen den Feueralarm ausgelöst.","Jetzt kennt mich die ganze Schule."], regie:"Es schaut auf seine Schuhe.",
+ { alter:10, szene:"Erster Tag an der neuen Schule. Um 9:14 Uhr heulen im ganzen Gebäude die Sirenen. 600 Kinder stehen im Regen auf dem Schulhof. Um 15 Uhr kommt dein Kind nach Hause, sehr still.",
+   kind:["Mama, das mit dem Feueralarm … das war ich. Aus Versehen.","Jetzt kennt mich die ganze Schule."], regie:"Es schaut auf seine Schuhe.",
    wahl:[
-    {art:"n", titel:"nimmst es in den Arm", sagt:"Das ist mir damals auch fast passiert.", karte:"Du hast getröstet, bevor du Lösungen gesucht hast. So spürt dein Kind: Mit meiner Peinlichkeit bin ich nicht allein."},
-    {art:"h", titel:"gehst mit zur Schulleitung", sagt:"Wir entschuldigen uns morgen zusammen.", karte:"Du hast gezeigt, wie man zu einem Fehler steht. Und dass man dabei nicht allein sein muss."},
-    {art:"f", titel:"siehst das Gute daran", sagt:"Tja. Freunde finden ist jetzt jedenfalls kein Problem mehr.", karte:"Du hast ihm zugetraut, das selbst zu drehen. Humor ist auch eine Art, jemanden aufzufangen."}],
+    {art:"n", titel:"nimmst es in den Arm", sagt:"Komm her. Das ist mir damals auch fast passiert.", reaktion:"„Echt? Was hast du gemacht?“ Es will die ganze Geschichte hören, zweimal.", karte:"Du hast getröstet, bevor du Lösungen gesucht hast. So spürt dein Kind: Mit meiner Peinlichkeit bin ich nicht allein."},
+    {art:"h", titel:"gehst mit zur Schulleitung", sagt:"Wir entschuldigen uns morgen zusammen.", reaktion:"„Muss das sein?“ Am nächsten Morgen hält es trotzdem deine Hand. Ganz kurz.", karte:"Du hast gezeigt, wie man zu einem Fehler steht. Und dass man dabei nicht allein sein muss."},
+    {art:"f", titel:"siehst das Gute daran", sagt:"Tja. Freunde finden ist jetzt jedenfalls kein Problem mehr.", reaktion:"Es prustet los. Am nächsten Tag nennen es alle „Sirene“, und es findet das cool.", karte:"Du hast ihm zugetraut, das selbst zu drehen. Humor ist auch eine Art, jemanden aufzufangen."}],
    egal:{sagt:"Mhm. Und was gibt's zu essen?", kind:"Cool, kein Ärger! … Die anderen Eltern waren alle in der Schule. Aber egal."} },
- { alter:11, kind:["Ich hab mit deinem Handy was in einem Spiel gekauft.","340 Euro. Aber ich hab jetzt ein goldenes Pferd!"], regie:"Es hält dir stolz den Bildschirm hin.",
+ { alter:11, szene:"Die Bank schickt eine SMS: 340 Euro an einen Spieleanbieter. Du rufst die Bank an, die Polizei fast auch. Dann hörst du aus dem Kinderzimmer ein triumphierendes „JAAA!“.",
+   kind:["Ich hab mit deinem Handy was im Spiel gekauft.","Aber guck: Ich hab jetzt ein goldenes Pferd!"], regie:"Es hält dir stolz den Bildschirm hin. Das Pferd glitzert.",
    wahl:[
-    {art:"n", titel:"atmest tief durch und lachst", sagt:"Zeig mal das Pferd. Und dann reden wir.", karte:"Du hast zuerst dein Kind gesehen und dann das Geld. Ehrlichkeit lohnt sich, hat es heute gelernt."},
-    {art:"h", titel:"vereinbarst eine Abzahlung", sagt:"Fünf Euro im Monat vom Taschengeld. Und eine Sperre aufs Handy.", karte:"Du hast eine klare Grenze gezogen. Kinder fühlen sich sicherer, wenn Regeln halten."},
-    {art:"f", titel:"lässt es selbst den Support anschreiben", sagt:"Du hast es gekauft, du holst es zurück.", karte:"Du hast ihm Verantwortung gegeben. Wer selbst den Brief schreibt, vergisst die Lektion nie."}],
+    {art:"n", titel:"atmest tief durch und lachst", sagt:"Zeig mal das Pferd. Und dann reden wir.", reaktion:"Es zeigt dir eine halbe Stunde lang jedes Pferd. Dann sagt es leise: „War echt dumm, oder?“", karte:"Du hast zuerst dein Kind gesehen und dann das Geld. Ehrlichkeit lohnt sich, hat es heute gelernt."},
+    {art:"h", titel:"vereinbarst eine Abzahlung", sagt:"Fünf Euro im Monat vom Taschengeld. Und eine Sperre aufs Handy.", reaktion:"„Das sind ja … 68 Monate!“ Es rechnet nach. Es bleiben 68 Monate.", karte:"Du hast eine klare Grenze gezogen. Kinder fühlen sich sicherer, wenn Regeln halten."},
+    {art:"f", titel:"lässt es selbst den Support anschreiben", sagt:"Du hast es gekauft, du holst es zurück.", reaktion:"Es schreibt drei Mails, eine davon auf Englisch. Nach zwei Wochen sind 340 Euro zurück. Es ist sehr stolz.", karte:"Du hast ihm Verantwortung gegeben. Wer selbst den Brief schreibt, vergisst die Lektion nie."}],
    egal:{sagt:"Ist ja nur Geld.", kind:"Yes! Morgen kauf ich noch das Einhorn. … Bisschen komisch, dass du gar nicht sauer bist."} },
- { alter:12, kind:["Ich hab mir die Haare grün gefärbt.","Das Waschbecken auch. Und den Hund ein bisschen."], regie:"Der Hund sieht aus wie ein Salat.",
+ { alter:12, szene:"Aus dem Bad riecht es nach Chemie. Im Flur sind grüne Fußspuren. Der Hund kommt um die Ecke und sieht aus wie ein Salat.",
+   kind:["Ich hab mir die Haare grün gefärbt.","Das Waschbecken auch. Und den Hund … ein bisschen."], regie:"Der Hund wedelt. Grün.",
    wahl:[
-    {art:"n", titel:"findest es mutig und machst ein Foto", sagt:"Steht dir. Dem Hund weniger.", karte:"Du hast sein neues Ich gefeiert. In einem Alter, in dem man sich selbst fremd ist, ist das Gold wert."},
-    {art:"h", titel:"putzt mit ihm gemeinsam", sagt:"Nächstes Mal fragst du vorher. Jetzt: Schwamm.", karte:"Du hast eine Regel gesetzt und mit angepackt. Halt heißt nicht, allein gelassen zu werden."},
-    {art:"f", titel:"sagst: dein Kopf, deine Sache", sagt:"Dein Kopf, deine Entscheidung. Das Bad putzt du aber.", karte:"Du hast ihm das Recht auf seinen eigenen Körper gelassen. Das ist ein großes Geschenk."}],
+    {art:"n", titel:"findest es mutig und machst ein Foto", sagt:"Steht dir. Dem Hund weniger. Komm, Familienfoto!", reaktion:"Das Foto hängt bis heute am Kühlschrank. Das Kind tut so, als fände es das peinlich.", karte:"Du hast sein neues Ich gefeiert. In einem Alter, in dem man sich selbst fremd ist, ist das Gold wert."},
+    {art:"h", titel:"putzt mit ihm gemeinsam", sagt:"Nächstes Mal fragst du vorher. Jetzt: Schwamm.", reaktion:"Zwei Stunden schrubben. Irgendwann lacht ihr beide so, dass ihr euch hinsetzen müsst.", karte:"Du hast eine Regel gesetzt und mit angepackt. Halt heißt nicht, allein gelassen zu werden."},
+    {art:"f", titel:"sagst: dein Kopf, deine Sache", sagt:"Dein Kopf, deine Entscheidung. Das Bad putzt du aber.", reaktion:"Es putzt. Langsam, mit Musik. Das Bad war noch nie so sauber.", karte:"Du hast ihm das Recht auf seinen eigenen Körper gelassen. Das ist ein großes Geschenk."}],
    egal:{sagt:"Mach doch.", kind:"Krass, du merkst gar nix! … Hätte schon gern gewusst, ob es dir gefällt."} },
- { alter:13, kind:["Ich hab 40 Leute zu meinem Geburtstag eingeladen. Über Insta.","Ich kenn so ungefähr zwölf."], regie:"Das Handy vibriert ununterbrochen.",
+ { alter:13, szene:"Freitag, 17 Uhr. Es klingelt. Und klingelt. Vor der Tür stehen Jugendliche, die du nie gesehen hast. Einer hat eine Musikbox dabei, so groß wie ein Kühlschrank.",
+   kind:["Ich hab 40 Leute zu meinem Geburtstag eingeladen. Über Insta.","Ich kenn so ungefähr zwölf."], regie:"Das Handy vibriert ununterbrochen.",
    wahl:[
-    {art:"n", titel:"backst einen riesigen Kuchen", sagt:"Wer kommt, kriegt Kuchen. Und du kriegst eine Umarmung.", karte:"Du hast seine Freude mitgetragen. Kinder, die sich angenommen fühlen, suchen weniger Bestätigung bei Fremden."},
-    {art:"h", titel:"sagst: höchstens 15, nur Leute, die du kennst", sagt:"Party ja. Fremde nein. Und ich bin da.", karte:"Du hast es geschützt, ohne ihm den Spaß zu nehmen. Grenzen sind die Wände, in denen man feiern kann."},
-    {art:"f", titel:"lässt es die Absagen selbst schreiben", sagt:"Du hast sie eingeladen, du lädst sie aus.", karte:"Du hast ihm zugetraut, ein Chaos selbst zu ordnen. Daran wächst man."}],
+    {art:"n", titel:"backst einen riesigen Kuchen", sagt:"Wer kommt, kriegt Kuchen. Und du kriegst eine Umarmung.", reaktion:"Am Ende des Abends sagt ein fremdes Mädchen: „Deine Mama ist voll nett.“ Dein Kind wird rot und strahlt.", karte:"Du hast seine Freude mitgetragen. Kinder, die sich angenommen fühlen, suchen weniger Bestätigung bei Fremden."},
+    {art:"h", titel:"sagst: höchstens 15, nur Leute, die du kennst", sagt:"Party ja. Fremde nein. Und ich bin da.", reaktion:"„Du ruinierst mein Leben!“ Um 22 Uhr, als alle weg sind: „War eigentlich voll schön.“", karte:"Du hast es geschützt, ohne ihm den Spaß zu nehmen. Grenzen sind die Wände, in denen man feiern kann."},
+    {art:"f", titel:"lässt es die Absagen selbst schreiben", sagt:"Du hast sie eingeladen, du lädst sie aus.", reaktion:"28 Absagen, jede einzeln. Danach sagt es: „Ich lade nie wieder jemanden ein.“ Das hält zwei Wochen.", karte:"Du hast ihm zugetraut, ein Chaos selbst zu ordnen. Daran wächst man."}],
    egal:{sagt:"Mir doch egal, wer da kommt.", kind:"Beste Party ever! Ein Typ hat den Kühlschrank mitgenommen. … Wo warst du eigentlich?"} },
- { alter:14, kind:["Ich komm nie wieder aus meinem Zimmer.","Nie. Wieder. Stell das Essen vor die Tür."], regie:"Hinter der Tür läuft sehr traurige Musik.",
+ { alter:14, szene:"Seit drei Tagen kommt dein Kind nur noch zum Zähneputzen aus dem Zimmer. Auf der Tür klebt ein Zettel: „BETRETEN VERBOTEN. AUCH FÜR DICH.“ Darunter, kleiner: „Vor allem für dich.“",
+   kind:["Ich komm nie wieder aus meinem Zimmer.","Nie. Wieder. Stell das Essen vor die Tür."], regie:"Hinter der Tür läuft sehr traurige Musik.",
    wahl:[
-    {art:"n", titel:"setzt dich mit Kakao vor die Tür", sagt:"Ich bin hier draußen. Einfach so.", karte:"Du warst da, ohne zu drängen. Manchmal ist die Tür zu, aber das Herz lauscht."},
-    {art:"h", titel:"bestehst aufs Abendessen am Tisch", sagt:"Abendessen ist um sieben. Am Tisch. Auch für Weltschmerz.", karte:"Du hast den Alltag festgehalten. Feste Abläufe tragen durch stürmische Zeiten."},
-    {art:"f", titel:"stellst das Essen hin und wartest", sagt:"Okay. Lasagne steht vor der Tür.", karte:"Du hast ihm seinen Rückzug gelassen. Wer gehen darf, kommt leichter zurück."}],
+    {art:"n", titel:"setzt dich mit Kakao vor die Tür", sagt:"Ich bin hier draußen. Einfach so.", reaktion:"Nach einer Stunde geht die Tür einen Spalt auf. Eine Hand nimmt den Kakao. Dann bleibt die Tür offen.", karte:"Du warst da, ohne zu drängen. Manchmal ist die Tür zu, aber das Herz lauscht."},
+    {art:"h", titel:"bestehst aufs Abendessen am Tisch", sagt:"Abendessen ist um sieben. Am Tisch. Auch für Weltschmerz.", reaktion:"Es kommt. Mit Kapuze, schweigend. Es nimmt sich zweimal Nachschlag.", karte:"Du hast den Alltag festgehalten. Feste Abläufe tragen durch stürmische Zeiten."},
+    {art:"f", titel:"stellst das Essen hin und wartest", sagt:"Okay. Lasagne steht vor der Tür.", reaktion:"Der Teller kommt leer zurück. Darauf ein Zettel: „Danke. Nicht reinkommen.“ Mit Herz.", karte:"Du hast ihm seinen Rückzug gelassen. Wer gehen darf, kommt leichter zurück."}],
    egal:{sagt:"Gut, dann hab ich mehr Lasagne.", kind:"Endlich Ruhe. … Drei Tage. Niemand hat geklopft. Krass entspannt hier."} },
- { alter:15, kind:["Ich hab aus Versehen die Festplatte vom Computer formatiert.","Deine Steuer war da drauf, oder?"], regie:"Es lächelt sehr, sehr vorsichtig.",
+ { alter:15, szene:"Der Computer zeigt einen schwarzen Bildschirm mit blinkendem Strich. Daneben steht dein Kind, sehr blass, und hält einen USB-Stick hoch wie einen Talisman.",
+   kind:["Ich hab aus Versehen die Festplatte formatiert.","Deine Steuer war da drauf, oder?"], regie:"Es lächelt sehr, sehr vorsichtig.",
    wahl:[
-    {art:"n", titel:"umarmst es, bevor du schreist", sagt:"Erst die Umarmung. Dann der Nervenzusammenbruch.", karte:"Du hast gezeigt: Kein Fehler ist größer als meine Liebe zu dir. Das vergisst es nie."},
-    {art:"h", titel:"rettest gemeinsam, was zu retten ist", sagt:"Wir holen die Daten zurück. Und du bist ab jetzt Backup-Beauftragte·r.", karte:"Du hast aus einem Unglück eine Aufgabe gemacht. Verantwortung kann man lernen."},
-    {art:"f", titel:"lässt es eine Datenrettung organisieren", sagt:"Du hast drei Tage. Viel Glück.", karte:"Du hast ihm zugetraut, das Problem selbst zu lösen. Und es wird dir davon noch in 20 Jahren erzählen."}],
+    {art:"n", titel:"umarmst es, bevor du schreist", sagt:"Erst die Umarmung. Dann der Nervenzusammenbruch.", reaktion:"„Du bist nicht sauer?“ „Doch. Aber ich hab dich trotzdem lieb.“ Es muss sich kurz setzen.", karte:"Du hast gezeigt: Kein Fehler ist größer als meine Liebe zu dir. Das vergisst es nie."},
+    {art:"h", titel:"rettest gemeinsam, was zu retten ist", sagt:"Wir holen die Daten zurück. Und du bist ab jetzt für die Sicherungskopien zuständig.", reaktion:"Bis zwei Uhr nachts sitzt ihr vor dem Rechner. Um 2:04 Uhr erscheint die Steuer. Ihr jubelt wie beim Fußball.", karte:"Du hast aus einem Unglück eine Aufgabe gemacht. Verantwortung kann man lernen."},
+    {art:"f", titel:"lässt es eine Datenrettung organisieren", sagt:"Du hast drei Tage. Viel Glück.", reaktion:"Es schaut 14 Erklärvideos und ruft zwei Computerläden an. Am dritten Tag: „Hab's!“ Es erklärt dir eine Stunde lang, wie.", karte:"Du hast ihm zugetraut, das Problem selbst zu lösen. Davon erzählt es noch in 20 Jahren."}],
    egal:{sagt:"Ach, die Steuer. Wird schon.", kind:"Puh, Glück gehabt! … Ob das Finanzamt das auch so locker sieht?"} },
- { alter:16, kind:["Darf ich bis 1 Uhr auf eine Party?","Bei Leuten, die ich im Internet kennengelernt hab. Voll nett."], regie:"Die Jacke ist schon an.",
+ { alter:16, szene:"Samstag, 20 Uhr. Dein Kind steht im Flur, frisch geduscht, viel zu viel Parfum. Die Jacke ist schon an, der Blick ist ganz unschuldig.",
+   kind:["Darf ich bis 1 Uhr auf eine Party?","Bei Leuten, die ich im Internet kennengelernt hab. Voll nett."], regie:"Die Hand liegt schon auf der Türklinke.",
    wahl:[
-    {art:"n", titel:"sagst Ja und holst es um 1 Uhr ab", sagt:"Ja. Und um eins steh ich vor der Tür. Ohne Hupen.", karte:"Du hast Ja gesagt und bist trotzdem da. So lernt es: Ich darf die Welt entdecken, und zu Hause wartet ein sicherer Hafen."},
-    {art:"h", titel:"sagst: bis 23 Uhr, Adresse vorher", sagt:"Bis elf. Und ich will die Adresse.", karte:"Du hast eine Grenze gesetzt, weil dir sein Schutz wichtig ist. Auch ein Nein kann heißen: Du bist mir unendlich wertvoll."},
-    {art:"f", titel:"lässt es selbst entscheiden", sagt:"Entscheide du. Handy bleibt an.", karte:"Du hast ihm etwas zugetraut. Vertrauen, das man geschenkt bekommt, möchte man nicht enttäuschen."}],
+    {art:"n", titel:"sagst Ja und holst es um 1 Uhr ab", sagt:"Ja. Und um eins steh ich vor der Tür. Ohne Hupen.", reaktion:"Um 1:02 Uhr steigt es ins Auto, müde und glücklich. Auf der Heimfahrt erzählt es mehr als im ganzen letzten Monat.", karte:"Du hast Ja gesagt und bist trotzdem da. So lernt es: Ich darf die Welt entdecken, und zu Hause wartet ein sicherer Hafen."},
+    {art:"h", titel:"sagst: bis 23 Uhr, Adresse vorher", sagt:"Bis elf. Und ich will die Adresse.", reaktion:"„Das ist so unfair!“ Um 22:58 Uhr steht es trotzdem vor der Tür. Ganz knapp, aber pünktlich.", karte:"Du hast eine Grenze gesetzt, weil dir sein Schutz wichtig ist. Auch ein Nein kann heißen: Du bist mir unendlich wertvoll."},
+    {art:"f", titel:"lässt es selbst entscheiden", sagt:"Entscheide du. Handy bleibt an.", reaktion:"Um 23:30 Uhr kommt eine Nachricht: „Ist langweilig hier. Holst du mich?“", karte:"Du hast ihm etwas zugetraut. Vertrauen, das man geschenkt bekommt, möchte man nicht enttäuschen."}],
    egal:{sagt:"Mach doch, was du willst. Ist mir egal.", kind:"Echt jetzt? Krass, danke! … Die anderen müssen alle um zwölf heim. Komisch, dass du nicht mal wissen willst, wo ich bin."} },
- { alter:17, kind:["Ich hab seit drei Monaten eine Freundin.","Ach so, und seit gestern nicht mehr."], regie:"Das sagt es sehr schnell und sehr leise.",
+ { alter:17, szene:"Drei Monate lang war das Handy heiß vom Schreiben. Seit gestern liegt es mit dem Display nach unten auf dem Tisch. Und das Kind isst keine Nudeln mehr. Es isst IMMER Nudeln.",
+   kind:["Ich hatte seit drei Monaten eine Freundin.","Seit gestern nicht mehr."], regie:"Das sagt es sehr schnell und sehr leise.",
    wahl:[
-    {art:"n", titel:"tröstest und kochst das Lieblingsessen", sagt:"Komm her. Ich mach Pfannkuchen.", karte:"Du hast seinen Schmerz ernst genommen, auch den ersten. Liebeskummer heilt schneller mit Pfannkuchen."},
-    {art:"h", titel:"planst einen Ablenkungs-Ausflug", sagt:"Samstag fahren wir ans Meer. Keine Widerrede.", karte:"Du hast ihm einen Plan gegeben, als alles wackelte. Halt kann auch ein Ausflug sein."},
-    {art:"f", titel:"bist da, ohne zu fragen", sagt:"Ich frag nicht. Aber ich bin da.", karte:"Du hast ihm seinen Kummer gelassen und die Tür offen. Das ist feinfühlige Liebe."}],
+    {art:"n", titel:"tröstest und kochst das Lieblingsessen", sagt:"Komm her. Ich mach Pfannkuchen.", reaktion:"Es isst sieben Pfannkuchen und weint beim fünften ein bisschen. Danach geht es ihm besser.", karte:"Du hast seinen Schmerz ernst genommen, auch den ersten. Liebeskummer heilt schneller mit Pfannkuchen."},
+    {art:"h", titel:"planst einen Ablenkungs-Ausflug", sagt:"Samstag fahren wir ans Meer. Keine Widerrede.", reaktion:"Am Meer ist es eiskalt. Ihr esst Fischbrötchen im Regen. Auf der Rückfahrt sagt es: „Danke, Mama.“", karte:"Du hast ihm einen Plan gegeben, als alles wackelte. Halt kann auch ein Ausflug sein."},
+    {art:"f", titel:"bist da, ohne zu fragen", sagt:"Ich frag nicht. Aber ich bin da.", reaktion:"Drei Tage später, beim Zähneputzen, erzählt es plötzlich alles. Mit Zahnpasta im Mund.", karte:"Du hast ihm seinen Kummer gelassen und die Tür offen. Das ist feinfühlige Liebe."}],
    egal:{sagt:"Gibt ja noch andere.", kind:"Stimmt, gibt ja noch andere. … Hätte trotzdem gern drüber geredet. Mit irgendwem."} },
- { alter:18, kind:["Mama, ich hab das Auto kaputtgefahren.","Mir geht's gut! Dem Laternenmast nicht so."], regie:"Im Hintergrund blinkt Blaulicht.",
+ { alter:18, szene:"23:40 Uhr. Das Telefon klingelt. Im Hintergrund hörst du Blaulicht-Geräusche und jemanden, der „Junge, Junge“ sagt. Dann die Stimme deines Kindes, viel zu fröhlich.",
+   kind:["Mama, ich hab das Auto kaputtgefahren.","Mir geht's gut! Dem Laternenmast nicht so."], regie:"Im Hintergrund blinkt es blau.",
    wahl:[
-    {art:"n", titel:"rennst los und drückst es ganz fest", sagt:"Hauptsache, dir ist nichts passiert.", karte:"Du hast gezeigt, was wirklich zählt. Ein Auto kann man ersetzen, dieses Kind nicht."},
-    {art:"h", titel:"vereinbarst Werkstatt-Anteil und Extra-Fahrstunden", sagt:"Du zahlst ein Drittel. Und du nimmst zwei Fahrstunden.", karte:"Du hast Folgen klar gemacht, ohne zu verletzen. So wird man erwachsen."},
-    {art:"f", titel:"lässt es mit der Versicherung telefonieren", sagt:"Hier ist die Nummer der Versicherung. Du schaffst das.", karte:"Du hast ihm zugetraut, die Sache selbst zu regeln. Mit 18 ist das ein Ritterschlag."}],
+    {art:"n", titel:"rennst los und drückst es ganz fest", sagt:"Hauptsache, dir ist nichts passiert.", reaktion:"Erst als du da bist, fängt es an zu zittern. Es lässt dich lange nicht los.", karte:"Du hast gezeigt, was wirklich zählt. Ein Auto kann man ersetzen, dieses Kind nicht."},
+    {art:"h", titel:"vereinbarst Werkstatt-Anteil und Extra-Fahrstunden", sagt:"Du zahlst ein Drittel. Und du nimmst zwei Fahrstunden.", reaktion:"Es jobbt drei Monate im Supermarkt. Seitdem fährt es wie ein Fahrlehrer, mit beiden Händen am Lenkrad.", karte:"Du hast Folgen klar gemacht, ohne zu verletzen. So wird man erwachsen."},
+    {art:"f", titel:"lässt es mit der Versicherung telefonieren", sagt:"Hier ist die Nummer der Versicherung. Du schaffst das.", reaktion:"45 Minuten Warteschleife. Danach sagt es: „Ich wusste nicht, dass Erwachsensein SO ist.“", karte:"Du hast ihm zugetraut, die Sache selbst zu regeln. Mit 18 ist das ein Ritterschlag."}],
    egal:{sagt:"War eh alt, das Auto.", kind:"Cool, dann kauf ich mir ein neues! Von deinem Geld. … Du hast gar nicht gefragt, ob ich verletzt bin."} },
- { alter:19, kind:["Ich brech das Studium ab.","Ich werde Profi-Gamer. Oder Alpaka-Züchter. Mal sehen."], regie:"Auf dem Tisch liegt ein Prospekt: „Alpakas für Einsteiger“.",
+ { alter:19, szene:"Beim Sonntagsessen legt dein Kind feierlich einen Prospekt auf den Tisch: „Alpakas für Einsteiger“. Daneben einen Laptop mit einem Spiel, das du nicht verstehst.",
+   kind:["Ich brech das Studium ab.","Ich werde Profi-Gamer. Oder Alpaka-Züchter. Mal sehen."], regie:"Es meint das völlig ernst.",
    wahl:[
-    {art:"n", titel:"hörst zu und fragst nach dem Traum", sagt:"Erzähl mal. Was reizt dich an Alpakas?", karte:"Du hast zugehört, bevor du gewertet hast. Träume brauchen jemanden, der sie ernst nimmt."},
-    {art:"h", titel:"bittest um einen Plan B, schriftlich", sagt:"Okay. Aber einen Plan B auf einer DIN-A4-Seite.", karte:"Du hast Sorge in Struktur verwandelt. Das gibt Sicherheit, ohne den Traum zu verbieten."},
-    {art:"f", titel:"unterstützt das Experiment für ein Jahr", sagt:"Ein Jahr. Probier's aus. Ich bin dein erster Fan.", karte:"Du hast losgelassen. Wer seinen eigenen Weg gehen darf, findet ihn auch."}],
+    {art:"n", titel:"hörst zu und fragst nach dem Traum", sagt:"Erzähl mal. Was reizt dich an Alpakas?", reaktion:"Es redet zwei Stunden, über Wolle, Teamgeist und Freiheit. Am Ende sagt es: „Vielleicht studier ich Tiermedizin.“", karte:"Du hast zugehört, bevor du gewertet hast. Träume brauchen jemanden, der sie ernst nimmt."},
+    {art:"h", titel:"bittest um einen Plan B, schriftlich", sagt:"Okay. Aber einen Plan B auf einer DIN-A4-Seite.", reaktion:"Am nächsten Tag liegt ein Plan auf dem Tisch. Mit Tabelle. Und einem Alpaka als Logo.", karte:"Du hast Sorge in Struktur verwandelt. Das gibt Sicherheit, ohne den Traum zu verbieten."},
+    {art:"f", titel:"unterstützt das Experiment für ein Jahr", sagt:"Ein Jahr. Probier's aus. Ich bin dein erster Fan.", reaktion:"Ein Jahr später hat es zwei Alpakas, 300 Follower und einen Plan. Die Alpakas heißen nach dir.", karte:"Du hast losgelassen. Wer seinen eigenen Weg gehen darf, findet ihn auch."}],
    egal:{sagt:"Mach, was du willst. Ist dein Leben.", kind:"Endlich keine Diskussion! … Ehrlich gesagt hätte ich mir ein bisschen Widerspruch gewünscht."} },
- { alter:20, kind:["Ich zieh aus. Nach Australien.","Flug ist morgen. Kannst du noch meine Wäsche machen?"], regie:"Der Koffer ist leer. Der Wäscheberg nicht.",
+ { alter:20, szene:"Mitten in der Nacht steht ein riesiger Rucksack im Flur. Daneben ein Berg Wäsche, so hoch wie der Rucksack. Auf dem Küchentisch liegt ein Flugticket. Ziel: Sydney.",
+   kind:["Ich zieh aus. Nach Australien.","Flug ist morgen. Kannst du noch meine Wäsche machen?"], regie:"Der Koffer ist leer. Der Wäscheberg nicht.",
    wahl:[
-    {art:"n", titel:"machst die Wäsche und packst ein Fresspaket", sagt:"Wäsche, Kekse und ein Brief für den Flug.", karte:"Du hast es mit Liebe verabschiedet. Ein Brief im Koffer reist um die halbe Welt mit."},
-    {art:"h", titel:"gehst die Checkliste durch", sagt:"Pass, Versicherung, Visum. Und dann die Wäsche.", karte:"Du hast es gut vorbereitet losgeschickt. Auch das ist Liebe: an das Langweilige denken."},
-    {art:"f", titel:"winkst am Flughafen", sagt:"Flieg. Ich winke, bis du weg bist.", karte:"Du hast losgelassen, obwohl es weh tut. Das ist vielleicht die größte Liebe von allen."}],
+    {art:"n", titel:"machst die Wäsche und packst ein Fresspaket", sagt:"Wäsche, Kekse und ein Brief für den Flug.", reaktion:"Über dem Meer liest es den Brief. Die Nachricht kommt aus 10.000 Metern Höhe: „Ich hab dich lieb. Die Kekse sind schon alle.“", karte:"Du hast es mit Liebe verabschiedet. Ein Brief im Koffer reist um die halbe Welt mit."},
+    {art:"h", titel:"gehst die Checkliste durch", sagt:"Pass, Versicherung, Visum. Und dann die Wäsche.", reaktion:"Beim Visum stellt sich heraus: Es fehlt noch. Ihr schafft es um 3 Uhr nachts. Es sagt: „Ohne dich wär ich am Flughafen gestrandet.“", karte:"Du hast es gut vorbereitet losgeschickt. Auch das ist Liebe: an das Langweilige denken."},
+    {art:"f", titel:"winkst am Flughafen", sagt:"Flieg. Ich winke, bis du weg bist.", reaktion:"Hinter der Sicherheitskontrolle dreht es sich noch dreimal um. Beim dritten Mal winkt es mit beiden Armen.", karte:"Du hast losgelassen, obwohl es weh tut. Das ist vielleicht die größte Liebe von allen."}],
    egal:{sagt:"Mach's gut. Und die Wäsche machst du selbst.", kind:"Okay! … Am Flughafen haben alle anderen geweint. Ich hab ein Selfie mit mir selbst gemacht."} },
- { alter:21, kind:["Wir heiraten!","Also, vielleicht. Wir kennen uns seit Dienstag. Was meinst du?"], regie:"Es ruft an. Es fragt dich um Rat.",
+ { alter:21, szene:"Es ist drei Uhr morgens in Australien, als das Telefon klingelt. Dein Kind ist kaum zu verstehen vor Aufregung. Im Hintergrund kichert jemand, den du nicht kennst.",
+   kind:["Wir heiraten!","Also, vielleicht. Wir kennen uns seit Dienstag. Was meinst du?"], regie:"Es ruft an. Es fragt dich um Rat.",
    wahl:[
-    {art:"n", titel:"freust dich mit", sagt:"Ich freu mich, dass du so glücklich bist!", karte:"Du hast sein Glück geteilt. Es ruft dich an, weil du sein sicherer Ort bist, auch mit 21."},
-    {art:"h", titel:"sagst ehrlich, was du denkst", sagt:"Lernt euch erst kennen. Ich bin trotzdem für dich da.", karte:"Du hast ehrlich gesagt, was du denkst, auf Augenhöhe. Das ist Respekt."},
-    {art:"f", titel:"vertraust seinem Urteil", sagt:"Dein Leben. Ich vertraue dir.", karte:"Du hast ein erwachsenes Kind. Und es weiß, dass du ihm vertraust."}],
+    {art:"n", titel:"freust dich mit", sagt:"Ich freu mich, dass du so glücklich bist!", reaktion:"„Ich wusste, dass du dich freust.“ Dann, leiser: „Wir warten vielleicht noch ein bisschen.“", karte:"Du hast sein Glück geteilt. Es ruft dich an, weil du sein sicherer Ort bist, auch mit 21."},
+    {art:"h", titel:"sagst ehrlich, was du denkst", sagt:"Lernt euch erst kennen. Ich bin trotzdem für dich da.", reaktion:"Es ist kurz still. Dann: „Du hast ja recht. Aber du lernst sie bald kennen, okay?“", karte:"Du hast ehrlich gesagt, was du denkst, auf Augenhöhe. Das ist Respekt."},
+    {art:"f", titel:"vertraust seinem Urteil", sagt:"Dein Leben. Ich vertraue dir.", reaktion:"„Danke, Mama. Echt.“ Eine Woche später: „Wir heiraten doch nicht. Aber danke, dass du mir vertraut hast.“", karte:"Du hast ein erwachsenes Kind. Und es weiß, dass du ihm vertraust."}],
    egal:{sagt:"Mach halt.", kind:"Cool! … Na ja. Eigentlich wollte ich nur, dass du dich freust."} }
 ];
 
-// ---------- DATEN: die Pflanze in vier Ländern ----------
+// ---------- DATEN: Supermom in vier Ländern, je Pflege-Art ----------
+const LAENDER = {
+  n:{de:"Gefühle ernst nehmen und darüber reden gilt hier viel. Wer tröstet, ist ganz klar Supermom.",
+     en:"Fassung ist wichtig, aber eine Umarmung und eine Tasse Tee gelten als Erste Hilfe. Supermom mit Stil.",
+     tr:"Nähe ist selbstverständlich. Eine Mutter, die in den Arm nimmt, ist das Herz der Familie: Supermom per Definition.",
+     zh:"Liebe zeigt man eher durch Taten als durch Worte. Wer tröstet und dabei Obst schneidet, ist Supermom."},
+  h:{de:"Klare, ausgehandelte Regeln gelten als fair. Eine Supermom setzt Grenzen und erklärt sie.",
+     en:"Gute Manieren und Verantwortung: 85 % der Briten nennen gute Manieren als wichtigstes Erziehungsziel. Halt gehört dazu.",
+     tr:"Halt gibt die ganze Familie, nicht nur die Mutter. Wer Grenzen setzt, schützt alle. Supermom!",
+     zh:"管 (guan) heißt lenken und kümmern zugleich. Wer Grenzen setzt, zeigt damit Fürsorge. Ganz klar Supermom."},
+  f:{de:"Selbstständigkeit ist eines der großen Erziehungsziele. Wer zutraut, ist hier Supermom.",
+     en:"Über die Hälfte der Briten (53 %) nennt Unabhängigkeit als wichtiges Ziel. Loslassen gilt als Stärke.",
+     tr:"Freiraum ja, aber die Wurzeln bleiben verbunden. Eine Supermom lässt gehen und deckt trotzdem den Tisch mit.",
+     zh:"Freiraum wird vorsichtiger gewährt. Doch auch in China tut mehr Selbstständigkeit Jugendlichen gut. Eine mutige Supermom."}
+};
+const FLAGGE = {de:"DE", en:"GB", tr:"TR", zh:"CN"};
+
+// ---------- DATEN: deine Pflanze in vier Ländern, je Typ ----------
 const KULTUREN = {
   loewenzahn:{de:"Man lobt seine Selbstständigkeit und lässt ihn viel allein ausprobieren.",en:"Gute Manieren zuerst, dann darf er wachsen, wo er will. Ein Löwenzahn im englischen Rasen bleibt höflich.",tr:"Die ganze Familie freut sich über ihn, Oma steckt ihm heimlich Süßigkeiten zu.",zh:"Man lenkt ihn fürsorglich: robust ist gut, fleißig ist besser."},
   orchidee:{de:"Man spricht über ihre Gefühle, nimmt sie ernst und handelt Regeln mit ihr aus.",en:"Eine Tasse Tee, ein freundliches „Keep calm“ und viel Selbstständigkeit.",tr:"Die ganze Familie gießt mit: Oma, Tanten, Nachbarn. Ihre Wurzeln bleiben eng verbunden.",zh:"管 (guan): Man stützt sie fest und zeigt Liebe durch Taten, zum Beispiel geschnittenes Obst beim Lernen."},
@@ -201,15 +248,18 @@ const KULTUREN = {
 let S = {};
 function neuesSpiel(schatten){
   const keys = Object.keys(TYPEN);
-  S = { schatten, typ: keys[Math.floor(Math.random()*keys.length)], runde:0,
-        n:50, h:50, f:50, egal:0, egalFolge:0, wahlIndex:null, letzteArt:null };
-  document.body.classList.toggle("schatten", false);
+  const typ = keys[Math.floor(Math.random()*keys.length)];
+  const st = TYPEN[typ].start;
+  S = { schatten, typ, runde:0, n:st.n, h:st.h, f:st.f, alt:null,
+        egal:0, wahlIndex:null, verlauf:[] };
 }
 
 // ---------- HILFEN ----------
 const app = document.getElementById("app");
 function zeige(html){ app.innerHTML = html; window.scrollTo(0,0); }
 function klick(id, fn){ const el=document.getElementById(id); if(el) el.onclick=fn; }
+function hell(){ document.body.classList.remove("schatten"); }
+function dunkel(){ document.body.classList.toggle("schatten", !!S.schatten); }
 const FARBE = {n:"var(--naehe)", h:"var(--halt)", f:"var(--frei)"};
 const NAME = {n:"Nähe", h:"Halt", f:"Freiraum"};
 const SYMBOL = {
@@ -218,9 +268,21 @@ const SYMBOL = {
   f:'<svg class="symbol" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#D98A1E" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>',
   egal:'<svg class="symbol" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B9B2D6" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 15h8"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>'
 };
-function leisten(){
-  return '<div class="leisten">'+["n","h","f"].map(k=>
-    `<div class="leiste"><span>${NAME[k]}</span><div class="bahn"><i style="width:${Math.round(S[k])}%;background:${FARBE[k]}"></i></div></div>`).join("")+'</div>';
+
+// Leisten: zeigen erst den alten Stand, dann gleiten sie zum neuen (mit +/– Anzeige)
+function leisten(animiert){
+  return '<div class="leisten">'+["n","h","f"].map(k=>{
+    const von = animiert && S.alt ? S.alt[k] : S[k];
+    const d = animiert && S.alt ? Math.round(S[k]-S.alt[k]) : 0;
+    const dTxt = d>0 ? `<span class="delta plus">+${d}</span>` : d<0 ? `<span class="delta minus">${d}</span>` : `<span class="delta"></span>`;
+    return `<div class="leiste"><span>${NAME[k]}</span><div class="bahn"><i data-ziel="${Math.round(S[k])}" style="width:${Math.round(von)}%;background:${FARBE[k]}"></i></div>${dTxt}</div>`;
+  }).join("")+'</div>';
+}
+function leistenStarten(){
+  setTimeout(()=>{
+    app.querySelectorAll(".bahn i").forEach(i=>i.style.width=i.dataset.ziel+"%");
+    app.querySelectorAll(".delta").forEach(d=>d.classList.add("zeigen"));
+  }, 350);
 }
 function punkte(){
   return '<div class="punkte">'+JAHRE.map((_,i)=>`<span class="${i<=S.runde?'an':''}"></span>`).join("")+'</div>';
@@ -229,30 +291,30 @@ function welk(){ return S.egal>=3; }
 
 // ---------- DIE PFLANZE (wird aus dem Zustand gezeichnet) ----------
 function pflanze(groesse){
-  const r = S.runde;                       // 0..11
-  const hoehe = 30 + r*9;                  // Stiel wird jedes Jahr länger
+  const r = S.runde;
+  const hoehe = 30 + r*9;
   const w = welk();
   const gruen = w ? "#8C8A52" : "#5DB37A", stiel = w ? "#6F7A4E" : "#3E8E58";
-  const blatt = 10 + S.n/8;                // viel Nähe = große Blätter
-  const krumm = (100 - S.h)/6;             // wenig Halt = krummer Stiel
+  const blatt = 8 + S.n/8;
+  const krumm = Math.max(0,(100 - S.h))/6;
   const top = 140 - hoehe;
   let s = `<svg width="${groesse}" height="${groesse}" viewBox="0 0 120 150" aria-hidden="true">`;
   s += `<rect x="38" y="138" width="44" height="10" rx="3" fill="#2F3A1E"/>`;
-  if (S.h > 62) s += `<path d="M66 138 L66 ${top+10}" stroke="#7A5A2E" stroke-width="3"/>`;   // Stützstab
+  if (S.h > 62) s += `<path d="M68 138 L68 ${top+10}" stroke="#7A5A2E" stroke-width="3"/>`;
   s += `<path d="M60 138 C${60-krumm} ${138-hoehe/2} ${60+krumm} ${top+20} 60 ${top}" stroke="${stiel}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   const paare = Math.min(1 + Math.floor(r/1.5), 8);
   for (let i=0;i<paare;i++){
     const y = 132 - (i+1)*(hoehe/(paare+1));
-    const fall = w ? 14 : 0;               // welke Blätter hängen
+    const fall = w ? 14 : 0;
     s += `<path d="M60 ${y} C${60-blatt} ${y-6+fall} ${60-blatt*1.6} ${y-14+fall*2} ${60-blatt*1.8} ${y-4+fall*2} C${60-blatt} ${y+2} 60 ${y+2} 60 ${y}Z" fill="${gruen}"/>`;
     s += `<path d="M60 ${y-4} C${60+blatt} ${y-10+fall} ${60+blatt*1.6} ${y-18+fall*2} ${60+blatt*1.8} ${y-8+fall*2} C${60+blatt} ${y-2} 60 ${y-2} 60 ${y-4}Z" fill="${gruen}"/>`;
   }
   if (S.f > 62 && !w) s += `<path d="M60 ${top+30} C80 ${top+20} 96 ${top+30} 92 ${top+46}" stroke="${stiel}" stroke-width="2" fill="none"/><path d="M60 ${top+50} C40 ${top+40} 24 ${top+50} 28 ${top+66}" stroke="${stiel}" stroke-width="2" fill="none"/>`;
-  if (r >= 6) s += `<ellipse cx="60" cy="${top-4}" rx="${w?5:8}" ry="${w?6:11}" fill="${w?'#7D6A44':'#9AD7A9'}"/>`;  // Knospe
+  if (r >= 6) s += `<ellipse cx="60" cy="${top-4}" rx="${w?5:8}" ry="${w?6:11}" fill="${w?'#7D6A44':'#9AD7A9'}"/>`;
   return s + `</svg>`;
 }
 function eiMitPflanze(klein){
-  return `<div class="ei ${klein?'klein-ei':''}"><div class="lcd">${pflanze(klein?120:140)}</div><div class="ei-knoepfe"><span></span><span></span><span></span></div></div>`;
+  return `<div class="ei ${klein?'klein-ei':''}"><div class="lcd">${pflanze(klein?118:140)}</div><div class="ei-knoepfe"><span></span><span></span><span></span></div></div>`;
 }
 
 // ---------- DIE BLÜTE AM ENDE (je Typ) ----------
@@ -261,9 +323,9 @@ function bluete(){
   const boden = `<ellipse cx="120" cy="192" rx="62" ry="8" fill="#B9825A"/><path d="M120 190 C116 150 126 120 120 84" stroke="#3E8E58" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M120 176 C92 172 74 156 76 140 C96 142 114 158 120 172Z" fill="#5DB37A"/><path d="M120 168 C148 164 166 150 166 134 C146 136 126 150 120 164Z" fill="#5DB37A"/>`;
   const k = {
     orchidee:`<g transform="translate(120 66)"><ellipse cy="-30" rx="20" ry="36" fill="#D77BB8"/><ellipse cx="-34" cy="-10" rx="36" ry="17" fill="#E9A0CF" transform="rotate(-20)"/><ellipse cx="34" cy="-10" rx="36" ry="17" fill="#E9A0CF" transform="rotate(20)"/><ellipse cy="12" rx="24" ry="12" fill="#B4559A"/><circle cy="-8" r="9" fill="#F6D365"/></g>`,
-    loewenzahn:`<g transform="translate(120 60)">${Array.from({length:24},(_,i)=>{const a=i*15*Math.PI/180;return `<line x1="0" y1="0" x2="${Math.cos(a)*44}" y2="${Math.sin(a)*44}" stroke="#fff" stroke-width="2"/><circle cx="${Math.cos(a)*46}" cy="${Math.sin(a)*46}" r="4" fill="#fff"/>`}).join("")}<circle r="10" fill="#F2C94C"/></g>`,
+    loewenzahn:`<g transform="translate(120 60)">${Array.from({length:24},(_,i)=>{const a=i*15*Math.PI/180;return `<line x1="0" y1="0" x2="${(Math.cos(a)*44).toFixed(1)}" y2="${(Math.sin(a)*44).toFixed(1)}" stroke="#fff" stroke-width="2"/><circle cx="${(Math.cos(a)*46).toFixed(1)}" cy="${(Math.sin(a)*46).toFixed(1)}" r="4" fill="#fff"/>`}).join("")}<circle r="10" fill="#F2C94C"/></g>`,
     eiche:`<g><circle cx="120" cy="60" r="48" fill="#4E9A5F"/><circle cx="84" cy="78" r="34" fill="#5DB37A"/><circle cx="156" cy="78" r="34" fill="#5DB37A"/><circle cx="104" cy="60" r="5" fill="#A0703A"/><circle cx="140" cy="44" r="5" fill="#A0703A"/><circle cx="150" cy="84" r="5" fill="#A0703A"/></g>`,
-    wildrose:`<g transform="translate(120 62)">${[0,72,144,216,288].map(d=>`<ellipse cy="-24" rx="20" ry="26" fill="#D7263D" transform="rotate(${d})"/>`).join("")}${[36,108,180,252,324].map(d=>`<ellipse cy="-14" rx="14" ry="18" fill="#B51D31" transform="rotate(${d})"/>`).join("")}<circle r="10" fill="#8E1424"/></g><path d="M112 120 l-6 -3 M126 140 l6 -3 M114 160 l-6 -3" stroke="#3E8E58" stroke-width="3"/>`,
+    wildrose:`<g transform="translate(120 62)">${[0,72,144,216,288].map(d=>`<ellipse cy="-24" rx="20" ry="26" fill="#D7263D" transform="rotate(${d})"/>`).join("")}${[36,108,180,252,324].map(d=>`<ellipse cy="-14" rx="14" ry="18" fill="#B51D31" transform="rotate(${d})"/>`).join("")}<circle r="10" fill="#8E1424"/></g>`,
     sonnenblume:`<g transform="translate(120 60)">${Array.from({length:18},(_,i)=>`<ellipse cy="-36" rx="9" ry="22" fill="#F6C343" transform="rotate(${i*20})"/>`).join("")}<circle r="26" fill="#7A4B1E"/></g>`
   }[S.typ];
   return `<svg width="276" height="230" viewBox="0 0 240 200" aria-hidden="true"><g stroke="#fff" stroke-width="2" opacity=".7"><path d="M120 70 L120 2"/><path d="M120 70 L60 10"/><path d="M120 70 L180 10"/><path d="M120 70 L20 50"/><path d="M120 70 L220 50"/></g>${boden}${k}${fun}</svg>`;
@@ -272,7 +334,7 @@ function bluete(){
 // ===================== BILDSCHIRME =====================
 
 function start(){
-  document.body.classList.remove("schatten");
+  hell();
   zeige(`
   <p class="klein mitte" style="letter-spacing:2px;text-transform:uppercase">Ein Spiel über das Großziehen</p>
   <h1>Supermom</h1>
@@ -300,12 +362,13 @@ function start(){
 }
 
 function modus(){
+  hell();
   zeige(`
   <button class="link" id="zurueck" style="align-self:flex-start">‹ Zurück</button>
   <h2>Das Tamagotchi für Eltern</h2>
   <div class="karte"><p>Erinnerst du dich? Füttern, spielen, schlafen legen. Hier ist es ähnlich, nur piept dein Schützling nicht. Er diskutiert. Zwölf Jahre, zwölf Momente. Was daraus wächst? Abwarten.</p></div>
   <p class="klein">Wie möchtest du spielen?</p>
-  <button class="karte" id="sonne" style="text-align:left;background:#FFF4D6;color:#2A2440">
+  <button class="karte" id="sonne" style="text-align:left;background:#FFF4D6">
     <b style="font-size:19px">Sonnenmodus</b><br>Jede Entscheidung ist eine Form von Liebe. Die Pflanze wächst immer, nur jedes Mal anders.<br><small style="color:#8A6A10;font-weight:700">Empfohlen</small></button>
   <button class="karte" id="schatten" style="text-align:left;background:#2F2B3D;color:#F1EEFB">
     <b style="font-size:19px">Schattenmodus</b><br>Zusätzlich gibt es die Antwort „Ist mir egal“. Wer sie zu oft wählt, sieht die Pflanze welken.</button>`);
@@ -314,15 +377,21 @@ function modus(){
   klick("schatten", ()=>{ neuesSpiel(true); lotterie(); });
 }
 
+// Lotterie: Walze läuft, bremst ab, bleibt auf „???“ stehen, dann fällt der Samen
 function lotterie(){
+  hell();
+  const namen = ["ORCHIDEE","LÖWENZAHN","EICHE","WILDROSE","SONNENBLUME","? ? ?"];
   zeige(`
   <p class="klein mitte" style="letter-spacing:2px;text-transform:uppercase;font-weight:800">So wird gespielt</p>
   <h2 class="mitte">Die Lotterie des Lebens</h2>
-  <div class="ei wackeln" style="width:220px;height:240px"><div class="lcd" style="width:150px;height:60px;align-items:flex-start">
-    <div class="walze pixel" style="display:flex;flex-direction:column;font-size:30px;color:#2F3A1E;text-align:center;line-height:52px;width:100%">
-    ${["ORCHIDEE","LÖWENZAHN","EICHE","WILDROSE","SONNENBLUME","ORCHIDEE","LÖWENZAHN","EICHE","WILDROSE","SONNENBLUME"].map(t=>`<span>${t}</span>`).join("")}
-    </div></div><span class="pixel" style="font-size:26px">? ? ?</span></div>
-  <p class="mitte">Jedes Kind ist anders. Welcher Samen in deinem steckt, entscheidet der Zufall, und du erfährst es erst ganz am Ende.</p>
+  <div class="ei wackeln" id="lotto-ei" style="width:220px;height:240px"><div class="lcd" style="width:160px;height:56px;align-items:flex-start">
+    <div id="walze" class="pixel" style="display:flex;flex-direction:column;font-size:30px;color:#2F3A1E;text-align:center;line-height:48px;width:100%;padding-top:4px">
+    ${namen.concat(namen).map(t=>`<span>${t}</span>`).join("")}
+    </div></div><div class="ei-knoepfe"><span></span><span></span><span></span></div></div>
+  <div id="samen" class="versteckt" style="display:flex;flex-direction:column;align-items:center;gap:6px">
+    <svg class="fallen" width="120" height="60" viewBox="0 0 120 60" aria-hidden="true"><ellipse cx="60" cy="50" rx="56" ry="9" fill="#B9825A"/><ellipse cx="60" cy="30" rx="10" ry="14" fill="#8A5A3B"/><path d="M55 22 C58 19 62 19 65 22" stroke="#C99A73" stroke-width="2" fill="none"/></svg>
+    <p style="font-weight:800;font-size:18px">Wir sind gespannt, was daraus wird.</p>
+  </div>
   <div class="karte" style="font-size:14px;display:flex;flex-direction:column;gap:6px">
     <div><b>1</b> · Jedes Jahr passiert etwas. Mal harmlos, mal völlig verrückt.</div>
     <div><b>2</b> · Du entscheidest: gießen, stützen oder Sonne geben.</div>
@@ -330,7 +399,21 @@ function lotterie(){
     <div><b>4</b> · Mit 21 zeigt sich, was gewachsen ist.</div>
   </div>
   <div class="platz"></div>
-  <button class="knopf" id="ziehen">Samen ziehen</button>`);
+  <button class="knopf versteckt" id="ziehen">Los geht's</button>`);
+  // Walzen-Animation: schnell, dann sanft abbremsen bis „???“
+  const walze = document.getElementById("walze"), zeile = 48, runde = namen.length*zeile;
+  const ziel = 6*runde + 5*zeile, dauer = 3600, t0 = performance.now();
+  function schritt(t){
+    const p = Math.min(1,(t-t0)/dauer), e = 1-Math.pow(1-p,3);
+    walze.style.transform = `translateY(${-((ziel*e)%runde)}px)`;
+    if (p<1) requestAnimationFrame(schritt);
+    else setTimeout(()=>{
+      document.getElementById("lotto-ei").classList.remove("wackeln");
+      document.getElementById("samen").classList.remove("versteckt");
+      document.getElementById("ziehen").classList.remove("versteckt");
+    }, 400);
+  }
+  requestAnimationFrame(schritt);
   klick("ziehen", situation);
 }
 
@@ -340,9 +423,10 @@ function kopf(){
 
 function situation(){
   const J = JAHRE[S.runde];
-  document.body.classList.toggle("schatten", S.schatten);
+  dunkel();
   zeige(`${kopf()}
   ${eiMitPflanze(true)}
+  <p class="szene">${J.szene}</p>
   ${J.kind.map(t=>`<div class="blase kind">${t}</div>`).join("")}
   <div class="regie">${J.regie}</div>
   <div class="platz"></div>
@@ -357,7 +441,7 @@ function wahl(){
   zeige(`${kopf()}
   <div class="karte" style="display:flex;gap:12px;align-items:center;background:var(--schale);border:3px solid #2A2440">
     <div class="lcd" style="width:84px;height:92px;flex-shrink:0">${pflanze(84)}</div>
-    <div class="karte" style="flex-grow:1;padding:8px 10px;background:#fff;color:#2A2440">${leisten()}</div>
+    <div class="karte" style="flex-grow:1;padding:8px 10px">${leisten(false)}</div>
   </div>
   <p style="font-weight:700">„${J.kind[J.kind.length-1]}“ Du …</p>
   ${optionen}${egal}
@@ -366,67 +450,55 @@ function wahl(){
   app.querySelectorAll(".wahl").forEach(b=>b.onclick=()=>waehle(b.dataset.i));
 }
 
+// Mechanik: gewählte Leiste wächst stark, die anderen sinken leicht → Tendenz nach oben.
+// „Egal“ lässt alle Leisten sinken.
 function waehle(i){
   const J = JAHRE[S.runde], T = TYPEN[S.typ];
+  S.alt = {n:S.n, h:S.h, f:S.f};
   if (i === "egal"){
-    S.egal++; S.egalFolge++;
-    ["n","h","f"].forEach(k=>S[k]=Math.max(5,S[k]-12));
-    S.wahlIndex="egal";
+    S.egal++;
+    ["n","h","f"].forEach(k=>S[k]=Math.max(3,S[k]-9));
+    S.wahlIndex = "egal";
+    S.verlauf.push({alter:J.alter, egal:true, titel:J.egal.sagt});
   } else {
-    const w = J.wahl[+i]; S.egalFolge=0; S.wahlIndex=+i; S.letzteArt=w.art;
+    const w = J.wahl[+i]; S.wahlIndex = +i;
     ["n","h","f"].forEach(k=>{
-      if (k===w.art) S[k]=Math.min(98, S[k]+16*T.wirkung[k]);
-      else S[k]=Math.max(8, S[k]-4);
+      if (k===w.art) S[k] = Math.min(100, S[k] + Math.round(11*T.wirkung[k]));
+      else S[k] = Math.max(5, S[k] - 3);
     });
+    S.verlauf.push({alter:J.alter, art:w.art, titel:w.titel, karte:w.karte});
   }
   reaktion();
 }
 
 function reaktion(){
   const J = JAHRE[S.runde], T = TYPEN[S.typ];
-  let mama, kind, regie, text;
+  let mama, kind, geste = "", regie;
   if (S.wahlIndex==="egal"){
     mama = J.egal.sagt; kind = J.egal.kind;
     regie = welk() ? "Die Blätter hängen. Niemand hat gegossen, niemand gestützt." : "Die Pflanze verliert ein Blatt.";
   } else {
     const w = J.wahl[S.wahlIndex];
-    mama = w.sagt;
+    mama = w.sagt; kind = w.reaktion;
     const passt = T.wirkung[w.art] >= 1.3;
-    kind = passt ? T.gut : T.sonst;
+    geste = (passt ? T.gut : T.sonst)[S.runde % 3];
     regie = {n:"Die Erde ist feucht und dunkel. Ein neues Blatt.", h:"Der Stiel steht gerader als gestern.", f:"Ein neuer Trieb wächst in eine eigene Richtung."}[w.art];
   }
-  document.body.classList.toggle("schatten", S.schatten);
+  dunkel();
   zeige(`${kopf()}
   <div class="blase mama">${mama}</div>
   <div class="blase kind" style="${S.wahlIndex==='egal'?'font-style:italic':''}">${kind}</div>
+  ${geste?`<div class="regie">${geste}</div>`:""}
   ${eiMitPflanze(true)}
   <div class="regie">${regie}</div>
-  <div class="karte" style="background:#fff;color:#2A2440">${leisten()}</div>
+  <div class="karte">${leisten(true)}</div>
   <div class="platz"></div>
-  <button class="knopf dunkel" id="weiter">Weiter</button>`);
-  klick("weiter", ()=> S.wahlIndex==="egal" ? naechstesJahr() : supermomKarte());
-}
-
-function supermomKarte(){
-  const J = JAHRE[S.runde], w = J.wahl[S.wahlIndex];
-  const andere = J.wahl.filter((_,i)=>i!==S.wahlIndex).map(x=>x.titel);
-  document.body.classList.remove("schatten");
-  zeige(`
-  <p class="klein mitte" style="letter-spacing:2px;text-transform:uppercase;color:#8E2A38;font-weight:800">Supermom-Karte · ${J.alter} Jahre</p>
-  <img class="bild" src="bilder/supermom-${(S.runde%6)+1}.jpg" alt="" onerror="this.remove()">
-  <div class="karte" style="display:flex;flex-direction:column;gap:10px">
-    <p style="font-size:19px;font-weight:800;line-height:1.3">Das war Liebe.</p>
-    <p>${w.karte}</p>
-    <p class="klein">Die anderen Wege („${andere[0]}“ oder „${andere[1]}“) wären genauso Liebe gewesen. Nur eine andere Sorte.</p>
-  </div>
-  <div class="platz"></div>
-  <button class="knopf" id="weiter">${S.runde<11?'Ein Jahr später':'Mit 21 …'}</button>`);
-  document.body.style.background = "#FBE3E6";
-  klick("weiter", ()=>{ document.body.style.background=""; naechstesJahr(); });
+  <button class="knopf dunkel" id="weiter">${S.runde<11?'Ein Jahr später':'Mit 21 …'}</button>`);
+  leistenStarten();
+  klick("weiter", naechstesJahr);
 }
 
 function naechstesJahr(){
-  document.body.style.background="";
   if (S.schatten && S.egal >= 5) return trauerEnde();
   if (S.runde < 11){ S.runde++; situation(); }
   else finale();
@@ -438,7 +510,7 @@ function staerkste(){
 }
 
 function finale(){
-  document.body.classList.remove("schatten");
+  hell();
   const T = TYPEN[S.typ];
   const welkNote = S.egal>0 ? `<p class="klein mitte">Ein paar Blätter sind braun geblieben. ${S.egal}× war es dir egal. Die Pflanze hat trotzdem geblüht. Pflanzen sind so.</p>` : "";
   zeige(`
@@ -448,7 +520,33 @@ function finale(){
   <p class="mitte">${T.text} ${staerkste()} ist es bei dir aufgewachsen.</p>
   ${welkNote}
   <div class="platz"></div>
+  <button class="knopf" id="weiter">Deine Supermom-Auswertung</button>`);
+  klick("weiter", auswertung);
+}
+
+// Auswertung: alle 12 Entscheidungen als Karten, antippen zeigt Begründung und vier Länder
+function auswertung(){
+  hell();
+  zeige(`
+  <h2>Deine Supermom-Auswertung</h2>
+  <p class="klein">Zwölf Entscheidungen. Tippe eine an: Warum war das Liebe, und wie gilt das in anderen Ländern?</p>
+  <div class="raster">${S.verlauf.map((v,i)=>`<button class="mini ${v.egal?'egal':''}" data-i="${i}"><b>${v.alter}</b>${v.egal?'„egal“':NAME[v.art]}</button>`).join("")}</div>
+  <div id="detail" class="karte" style="display:flex;flex-direction:column;gap:10px"><p class="klein">Noch keine Karte ausgewählt.</p></div>
+  <div class="platz"></div>
   <button class="knopf dunkel" id="weiter">Weiter</button>`);
+  const detail = document.getElementById("detail");
+  app.querySelectorAll(".mini").forEach(b=>b.onclick=()=>{
+    app.querySelectorAll(".mini").forEach(x=>x.classList.remove("aktiv")); b.classList.add("aktiv");
+    const v = S.verlauf[+b.dataset.i];
+    if (v.egal){
+      detail.innerHTML = `<p style="font-weight:800">${v.alter} Jahre · „${v.titel}“</p><p>Hier hattest du frei. Gibt es in keinem der vier Länder als Supermom-Eigenschaft. Aber auch Supermoms haben mal einen schlechten Tag.</p>`;
+      return;
+    }
+    const L = LAENDER[v.art];
+    detail.innerHTML = `<p style="font-weight:800">${v.alter} Jahre · Du ${v.titel}</p><p>${v.karte}</p>
+      ${["de","en","tr","zh"].map(k=>`<div class="land"><b>${FLAGGE[k]}</b><span>${L[k]}</span></div>`).join("")}`;
+  });
+  app.querySelector(".mini")?.click();
   klick("weiter", kulturen);
 }
 
@@ -462,11 +560,12 @@ function trauerEnde(){
   <div class="blase kind" style="font-style:italic">Ist schon okay, Mama. Ich komm klar. Glaub ich.</div>
   <div class="platz"></div>
   <button class="knopf" id="nochmal">Noch einmal von vorn</button>
-  <button class="link" id="gruss">Zum Schluss</button>`);
-  klick("nochmal", modus); klick("gruss", gruss);
+  <button class="link" id="aus">Zur Auswertung</button>`);
+  klick("nochmal", modus); klick("aus", auswertung);
 }
 
 function kulturen(){
+  hell();
   const K = KULTUREN[S.typ], T = TYPEN[S.typ];
   const land = (name, text)=>`<div class="karte"><b style="font-size:15px">${name}</b><p style="font-size:14px;margin-top:3px">${text}</p></div>`;
   zeige(`
@@ -479,7 +578,7 @@ function kulturen(){
 }
 
 function gruss(){
-  document.body.classList.remove("schatten");
+  hell();
   document.body.style.background = "#FBE3E6";
   zeige(`
   <img class="bild" src="bilder/schluss.jpg" alt="" onerror="this.remove()">
